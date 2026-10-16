@@ -1,0 +1,8 @@
+# created by Lakshit Desai
+appId: com.rnenterprisebase
+---
+- launchApp:
+    clearState: false
+# Add your own screen interactions after registering client screens.
+- assertVisible:
+    id: 'app-root'

@@ -1,0 +1,48 @@
+# created by Lakshit Desai
+name: Build signed Android bundle
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bundle:
+    environment: production
+    runs-on: ubuntu-latest
+    env:
+      RN_UPLOAD_STORE_FILE: ${{ github.workspace }}/upload.jks
+      RN_UPLOAD_STORE_PASSWORD: ${{ secrets.RN_UPLOAD_STORE_PASSWORD }}
+      RN_UPLOAD_KEY_ALIAS: ${{ secrets.RN_UPLOAD_KEY_ALIAS }}
+      RN_UPLOAD_KEY_PASSWORD: ${{ secrets.RN_UPLOAD_KEY_PASSWORD }}
+      RN_UPLOAD_CERT_SHA256: ${{ secrets.RN_UPLOAD_CERT_SHA256 }}
+      UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+      - name: Validate secrets and decode upload keystore
+        run: |
+          node -e "for(const k of ['UPLOAD_KEYSTORE_BASE64','RN_UPLOAD_STORE_PASSWORD','RN_UPLOAD_KEY_ALIAS','RN_UPLOAD_KEY_PASSWORD','RN_UPLOAD_CERT_SHA256'])if(!process.env[k])throw Error(k+' missing');require('fs').writeFileSync(process.env.RN_UPLOAD_STORE_FILE,Buffer.from(process.env.UPLOAD_KEYSTORE_BASE64,'base64'))"
+      - run: npm ci
+      - run: chmod +x android/gradlew
+      - run: npm run project:validate
+      - run: npm run security:audit
+      - run: npm run android:aab
+      - run: npm run android:release:verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-aab
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            artifacts/*.json
+          retention-days: 30
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "$RN_UPLOAD_STORE_FILE"

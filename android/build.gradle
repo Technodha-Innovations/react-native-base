@@ -1,0 +1,30 @@
+// created by Lakshit Desai
+apply from: "enterprise.generated.gradle"
+
+buildscript {
+    ext {
+        buildToolsVersion = "36.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 36
+        targetSdkVersion = 36
+        ndkVersion = "27.1.12297006"
+        kotlinVersion = "2.1.20"
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        def enterpriseConfig = new groovy.json.JsonSlurper().parse(file("../config/app.config.json"))
+        if (enterpriseConfig.firebase.enabled) classpath("com.google.gms:google-services:4.4.4")
+        if (enterpriseConfig.features.crashlytics) classpath("com.google.firebase:firebase-crashlytics-gradle:3.0.6")
+        if (enterpriseConfig.features.performance) classpath("com.google.firebase:perf-plugin:2.0.2")
+    }
+}
+
+ext.minSdkVersion = enterprise.minSdk
+ext.targetSdkVersion = enterprise.targetSdk
+apply plugin: "com.facebook.react.rootproject"

@@ -1,0 +1,10 @@
+# created by Lakshit Desai
+/node_modules
+/android
+/ios
+/artifacts
+/reports
+src/config/runtimeConfig.js
+src/config/firebase.selected.js
+src/designSystem/tokens/themeTokens.js
+package-lock.json

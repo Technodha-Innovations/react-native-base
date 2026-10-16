@@ -1,0 +1,81 @@
+// created by Lakshit Desai
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+def cfg = rootProject.ext.enterprise
+if (cfg.firebase) apply plugin: "com.google.gms.google-services"
+if (cfg.crashlytics) apply plugin: "com.google.firebase.crashlytics"
+if (cfg.performance) apply plugin: "com.google.firebase.firebase-perf"
+
+react {
+    entryFile = file("../../index.js")
+    autolinkLibrariesWithApp()
+}
+
+def signingVars = ["RN_UPLOAD_STORE_FILE", "RN_UPLOAD_STORE_PASSWORD", "RN_UPLOAD_KEY_ALIAS", "RN_UPLOAD_KEY_PASSWORD"]
+def releaseRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+if (releaseRequested && signingVars.any { !System.getenv(it) }) {
+    throw new GradleException("Release signing missing. Set RN_UPLOAD_STORE_FILE, RN_UPLOAD_STORE_PASSWORD, RN_UPLOAD_KEY_ALIAS and RN_UPLOAD_KEY_PASSWORD. Never use debug signing for releases.")
+}
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+    namespace "com.rnenterprisebase"
+    defaultConfig {
+        applicationId cfg.applicationId
+        minSdkVersion cfg.minSdk
+        targetSdkVersion cfg.targetSdk
+        versionCode cfg.versionCode
+        versionName cfg.version
+        manifestPlaceholders = [usesCleartextTraffic: "false"]
+        buildConfigField "boolean", "NOTIFICATIONS_ENABLED", "${cfg.notifications ?: false}"
+    }
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+        release {
+            if (System.getenv("RN_UPLOAD_STORE_FILE")) {
+                storeFile file(System.getenv("RN_UPLOAD_STORE_FILE"))
+                storePassword System.getenv("RN_UPLOAD_STORE_PASSWORD")
+                keyAlias System.getenv("RN_UPLOAD_KEY_ALIAS")
+                keyPassword System.getenv("RN_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+            manifestPlaceholders = [usesCleartextTraffic: "true"]
+        }
+        staging {
+            initWith debug
+            matchingFallbacks = ["debug"]
+            applicationIdSuffix ".staging"
+        }
+        release {
+            signingConfig signingConfigs.release
+            debuggable false
+            minifyEnabled cfg.shrinkRelease
+            shrinkResources cfg.shrinkRelease
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation("com.facebook.react:hermes-android")
+}
+
+tasks.register("validateEnterpriseConfig", Exec) {
+    workingDir rootProject.projectDir.parentFile
+    commandLine "node", "scripts/cli.js", "config:validate", (releaseRequested ? "--release" : "--native")
+}
+tasks.named("preBuild").configure { dependsOn("validateEnterpriseConfig") }

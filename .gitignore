@@ -1,0 +1,67 @@
+# created by Lakshit Desai
+# Installed dependencies and local generated output
+node_modules/
+reports/
+artifacts/
+.config/
+generated-projects/
+coverage/
+*.log
+*.jsbundle
+*.apk
+*.aab
+*.ipa
+*.xcarchive/
+
+# Android and native build caches
+build/
+.gradle/
+.kotlin/
+.cxx/
+local.properties
+*.iml
+*.hprof
+
+# iOS, CocoaPods and local Xcode state
+Pods/
+/vendor/bundle/
+DerivedData/
+xcuserdata/
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+*.xccheckout
+*.moved-aside
+*.hmap
+*.xcuserstate
+**/.xcode.env.local
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/screenshots/
+**/fastlane/test_output/
+
+# Client credentials and machine-specific configuration
+.env*
+!.env.example
+*.keystore
+!android/app/debug.keystore
+*.jks
+*.p12
+*.pfx
+*.p8
+*.mobileprovision
+*.provisionprofile
+*service-account*.json
+google-services.json
+GoogleService-Info.plist
+
+# Editor, OS and Metro temporary files
+.idea/
+.DS_Store
+Thumbs.db
+.metro-health-check*
