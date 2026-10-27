@@ -13,26 +13,76 @@ react {
     autolinkLibrariesWithApp()
 }
 
-def signingVars = ["RN_UPLOAD_STORE_FILE", "RN_UPLOAD_STORE_PASSWORD", "RN_UPLOAD_KEY_ALIAS", "RN_UPLOAD_KEY_PASSWORD"]
-def releaseRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
-if (releaseRequested && signingVars.any { !System.getenv(it) }) {
-    throw new GradleException("Release signing missing. Set RN_UPLOAD_STORE_FILE, RN_UPLOAD_STORE_PASSWORD, RN_UPLOAD_KEY_ALIAS and RN_UPLOAD_KEY_PASSWORD. Never use debug signing for releases.")
+def localSigningProperties = new Properties()
+def localSigningFile = rootProject.file('signing.properties')
+
+if (localSigningFile.exists()) {
+    localSigningFile.withReader('UTF-8') {
+        localSigningProperties.load(it)
+    }
 }
 
+def signingValue = { suffix ->
+    System.getenv("RN_UPLOAD_${suffix}") ?:
+        System.getenv("MYAPP_UPLOAD_${suffix}") ?:
+        localSigningProperties.getProperty("MYAPP_UPLOAD_${suffix}") ?:
+        localSigningProperties.getProperty("RN_UPLOAD_${suffix}")
+}
+
+def uploadSigning = [
+    storeFile    : signingValue("STORE_FILE"),
+    storePassword: signingValue("STORE_PASSWORD"),
+    keyAlias     : signingValue("KEY_ALIAS"),
+    keyPassword  : signingValue("KEY_PASSWORD")
+]
+
+def hasUploadSigning = uploadSigning.values().every {
+    it != null && !it.toString().trim().isEmpty()
+}
+
+// Bare filenames are relative to android/app; app/... is relative to android.
+// Absolute paths work in both local builds and CI.
+def uploadKeystoreFile = uploadSigning.storeFile ? file(uploadSigning.storeFile.trim()) : null
+if (uploadKeystoreFile != null && !uploadKeystoreFile.isFile()) {
+    def rootRelativeKeystore = rootProject.file(uploadSigning.storeFile.trim())
+    if (rootRelativeKeystore.isFile()) uploadKeystoreFile = rootRelativeKeystore
+}
+
+def releaseRequested = gradle.startParameter.taskNames.any {
+    it.toLowerCase().contains("release")
+}
+
+if (releaseRequested && !hasUploadSigning) {
+    throw new GradleException(
+        "Release signing missing. Configure the four MYAPP_UPLOAD_* values " +
+        "in android/signing.properties, or RN_UPLOAD_* environment variables. " +
+        "Never use debug signing for releases."
+    )
+}
 android {
+    sourceSets.main.assets.srcDirs += [file("../../src/assets")]
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
-    namespace "com.rnenterprisebase"
+    namespace "com.technodha.xtensoft"
     defaultConfig {
         applicationId cfg.applicationId
         minSdkVersion cfg.minSdk
         targetSdkVersion cfg.targetSdk
         versionCode cfg.versionCode
         versionName cfg.version
-        manifestPlaceholders = [usesCleartextTraffic: "false"]
+        externalNativeBuild {
+            cmake {
+                // NDK r27 needs both flags so the app and generated native targets
+                // align their LOAD and RELRO segments for 16 KB Android devices.
+                arguments "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384"
+            }
+        }
+        // HTTP support is explicit in the generated main manifest, so the
+        // React Native plugin's release placeholder cannot switch it off.
         buildConfigField "boolean", "NOTIFICATIONS_ENABLED", "${cfg.notifications ?: false}"
     }
+    
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -40,19 +90,20 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+
         release {
-            if (System.getenv("RN_UPLOAD_STORE_FILE")) {
-                storeFile file(System.getenv("RN_UPLOAD_STORE_FILE"))
-                storePassword System.getenv("RN_UPLOAD_STORE_PASSWORD")
-                keyAlias System.getenv("RN_UPLOAD_KEY_ALIAS")
-                keyPassword System.getenv("RN_UPLOAD_KEY_PASSWORD")
+            if (hasUploadSigning) {
+                storeFile uploadKeystoreFile
+                storePassword uploadSigning.storePassword
+                keyAlias uploadSigning.keyAlias
+                keyPassword uploadSigning.keyPassword
             }
         }
     }
+
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
-            manifestPlaceholders = [usesCleartextTraffic: "true"]
         }
         staging {
             initWith debug
@@ -79,3 +130,42 @@ tasks.register("validateEnterpriseConfig", Exec) {
     commandLine "node", "scripts/cli.js", "config:validate", (releaseRequested ? "--release" : "--native")
 }
 tasks.named("preBuild").configure { dependsOn("validateEnterpriseConfig") }
+
+tasks.register("validateUploadSigning") {
+    doLast {
+        if (!hasUploadSigning) {
+            throw new GradleException("Upload signing is incomplete. Set the four signing properties or environment variables.")
+        }
+        if (uploadKeystoreFile == null || !uploadKeystoreFile.isFile()) {
+            throw new GradleException("Upload keystore was not found. Check STORE_FILE in your signing configuration.")
+        }
+        try {
+            def keyStore = java.security.KeyStore.getInstance(uploadKeystoreFile, uploadSigning.storePassword.toCharArray())
+            if (!keyStore.isKeyEntry(uploadSigning.keyAlias)) {
+                throw new GradleException("The configured upload alias does not contain a private key.")
+            }
+            def privateKey = keyStore.getKey(uploadSigning.keyAlias, uploadSigning.keyPassword.toCharArray())
+            if (!(privateKey instanceof java.security.PrivateKey)) {
+                throw new GradleException("The configured upload alias is not a private signing key.")
+            }
+            def certificate = keyStore.getCertificate(uploadSigning.keyAlias)
+            certificate.checkValidity()
+            def fingerprint = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(certificate.encoded).collect { String.format("%02X", it) }.join(":")
+            def publicMetadata = rootProject.file('../artifacts/upload-signing.json')
+            publicMetadata.parentFile.mkdirs()
+            publicMetadata.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
+                certificateSha256: fingerprint
+            ])) + '\n'
+            logger.lifecycle("Upload keystore, alias and private-key credentials verified.")
+        } catch (GradleException error) {
+            throw error
+        } catch (Exception ignored) {
+            throw new GradleException("Unable to read the upload signing key. Check the keystore type, passwords, alias and certificate validity.")
+        }
+    }
+}
+
+tasks.matching { it.name == 'preReleaseBuild' || it.name == 'validateSigningRelease' }.configureEach {
+    dependsOn('validateUploadSigning')
+}

@@ -12,7 +12,7 @@ module.exports = {
     "logLevel": "DEBUG"
   },
   "features": {
-    "auth": false,
+    "auth": true,
     "offline": true,
     "notifications": false,
     "analytics": false,
