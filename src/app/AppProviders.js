@@ -6,13 +6,19 @@ import { queryClient } from '../core/api/queryClient';
 import { ThemeProvider } from '../designSystem/ThemeProvider';
 import { NetworkProvider } from '../core/network/NetworkProvider';
 import { AuthProvider } from '../core/auth/AuthProvider';
+import WorkspaceAlertHost from '../components/workspace/WorkspaceAlertHost';
+import StudioGenerationMonitor from '../components/workspace/StudioGenerationMonitor';
 export function AppProviders({ children }) {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <NetworkProvider>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider>
+              {children}
+              <StudioGenerationMonitor />
+              <WorkspaceAlertHost />
+            </AuthProvider>
           </NetworkProvider>
         </ThemeProvider>
       </QueryClientProvider>

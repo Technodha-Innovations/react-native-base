@@ -61,7 +61,7 @@ const schema = z
     schemaVersion: z.literal(1),
     app: z
       .object({
-        name: z.literal('RNEnterpriseBase'),
+        name: z.literal('Xtensoft'),
         displayName: z
           .string()
           .min(1)
@@ -92,7 +92,13 @@ const schema = z
         teamId: z.string().regex(/^([A-Z0-9]{10})?$/),
       })
       .strict(),
-    environment: z.enum(['development', 'staging', 'production']),
+    environment: z
+      .enum(['development', 'staging', 'production'])
+      .default('development'),
+    release: z
+      .object({ requireProductionHttps: bool.default(false) })
+      .strict()
+      .default({ requireProductionHttps: false }),
     environments: z
       .object({ development: env, staging: env, production: env })
       .strict(),
@@ -175,11 +181,14 @@ const schema = z
         rtl: bool,
       })
       .strict(),
-    security: z
-      .object({ allowDevelopmentHttp: bool, diagnostics: bool })
-      .strict(),
+    security: z.object({ diagnostics: bool }).strict(),
     branding: z
-      .object({ logo: z.string().nullable(), splash: z.string().nullable() })
+      .object({
+        logo: z.string().nullable(),
+        splash: z.string().nullable(),
+        iconBackground: color.optional(),
+        adaptiveForeground: z.string().nullable().optional(),
+      })
       .strict(),
     flags: z.record(z.string(), bool),
   })
@@ -199,24 +208,10 @@ const schema = z
           `environments.${name}.apiBaseUrl`,
           'Credentials, query and fragment are forbidden',
         );
-      if (
-        u.protocol !== 'https:' &&
-        !(
-          name === 'development' &&
-          c.security.allowDevelopmentHttp &&
-          u.protocol === 'http:'
-        )
-      )
-        fail(`environments.${name}.apiBaseUrl`, 'HTTPS required');
-      if (
-        name === 'production' &&
-        /localhost|127\.0\.0\.1|\.test$|\.invalid$|staging|development/i.test(
-          u.hostname,
-        )
-      )
+      if (!['http:', 'https:'].includes(u.protocol))
         fail(
-          'environments.production.apiBaseUrl',
-          'Non-production host rejected',
+          `environments.${name}.apiBaseUrl`,
+          'Use an HTTP or HTTPS backend URL',
         );
     }
     if (

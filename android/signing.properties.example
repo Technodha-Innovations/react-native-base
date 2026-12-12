@@ -1,0 +1,8 @@
+# created by Lakshit Desai
+# Copy to android/signing.properties. That private file is ignored by Git.
+# STORE_FILE: filename relative to android/app, app/... relative to android,
+# or an absolute path using forward slashes.
+MYAPP_UPLOAD_STORE_FILE=your-upload.keystore
+MYAPP_UPLOAD_STORE_PASSWORD=replace-with-your-store-password
+MYAPP_UPLOAD_KEY_ALIAS=replace-with-your-key-alias
+MYAPP_UPLOAD_KEY_PASSWORD=replace-with-your-key-password

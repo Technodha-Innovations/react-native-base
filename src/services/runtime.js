@@ -17,6 +17,7 @@ import {
 } from './projectAdapters';
 import { firebaseRestAdapter } from '../core/auth/firebaseRestAdapter';
 import { AppError } from '../core/errors/AppError';
+import { createXtensoftAuth } from './xtensoftAuth';
 export const logger = createLogger({
   development: __DEV__ && config.security.diagnostics,
   level: config.network.logLevel,
@@ -33,6 +34,11 @@ export const publicApi = createApiClient({
 });
 const selectedAuth =
   projectAuthAdapter ||
+  (config.features.auth &&
+  config.flags.xtensoftApi &&
+  config.auth.adapter === 'jwt'
+    ? createXtensoftAuth(publicApi)
+    : null) ||
   (config.features.auth && config.auth.adapter === 'firebase'
     ? firebaseRestAdapter(config.firebasePublic?.apiKey)
     : null);
@@ -93,3 +99,14 @@ export const api = createApiClient({
   logger,
   online: () => useNetworkStore.getState().reachable !== false,
 });
+export async function logout() {
+  try {
+    if (config.flags.xtensoftApi && session.peekToken())
+      await api.post('/auth/logout', undefined, {
+        retries: 0,
+        withCredentials: true,
+      });
+  } finally {
+    await session.logout();
+  }
+}

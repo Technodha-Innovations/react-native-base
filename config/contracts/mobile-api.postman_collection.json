@@ -1,0 +1,948 @@
+{
+  "info": {
+    "name": "Mobile Calendar, Review and Instagram API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Authoritative mobile folder supplied on 2026-11-19. Original request examples are preserved; no account credentials are included."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8002"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Calendar",
+      "item": [
+        {
+          "name": "List Month Slots",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots?from=2026-12-01T00:00:00%2B05:30&to=2027-01-01T00:00:00%2B05:30",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots"],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01T00:00:00+05:30"
+                },
+                {
+                  "key": "to",
+                  "value": "2027-01-01T00:00:00+05:30"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Planned Slots",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/planned?from=2026-12-01T00:00:00%2B05:30&to=2027-01-01T00:00:00%2B05:30&page=1&page_size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots", "planned"]
+            }
+          }
+        },
+        {
+          "name": "Get Month Quota",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/plan-month/quota?month=2026-12",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "plan-month", "quota"]
+            }
+          }
+        },
+        {
+          "name": "Get Cost Preview",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/cost-preview?format=carousel&reel_seconds=16&slides=3",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "cost-preview"]
+            }
+          }
+        },
+        {
+          "name": "Analyse Product Photo",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/analyse-photo",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "analyse-photo"]
+            }
+          }
+        },
+        {
+          "name": "Create Calendar Carousel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "calendar-create-{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scheduled_at\": \"2026-12-05T19:00:00+05:30\",\n  \"post_format\": \"carousel\",\n  \"aspect_ratio\": \"1:1\",\n  \"carousel_slide_count\": 3,\n  \"audio_enabled\": false,\n  \"product_category\": \"clothing\",\n  \"model_gender\": \"male\",\n  \"model_age_group\": \"adult\",\n  \"model_framing\": \"full_body\",\n  \"model_scene\": \"lifestyle\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots"]
+            }
+          }
+        },
+        {
+          "name": "Create Calendar Reel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "calendar-reel-{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scheduled_at\": \"2026-12-06T19:00:00+05:30\",\n  \"post_format\": \"reel\",\n  \"aspect_ratio\": \"9:16\",\n  \"reel_seconds\": 16,\n  \"audio_enabled\": true,\n  \"model_gender\": \"female\",\n  \"model_age_group\": \"adult\",\n  \"model_framing\": \"full_body\",\n  \"model_scene\": \"lifestyle\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots"]
+            }
+          }
+        },
+        {
+          "name": "Create Slot With Photo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "calendar-with-photo-{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "scheduled_at",
+                  "value": "2026-12-05T19:00:00+05:30"
+                },
+                {
+                  "key": "post_format",
+                  "value": "carousel"
+                },
+                {
+                  "key": "aspect_ratio",
+                  "value": "1:1"
+                },
+                {
+                  "key": "carousel_slide_count",
+                  "value": "3"
+                },
+                {
+                  "key": "audio_enabled",
+                  "value": "false"
+                },
+                {
+                  "key": "version",
+                  "value": "1"
+                },
+                {
+                  "key": "rights_confirmed",
+                  "value": "true"
+                },
+                {
+                  "key": "garment_visible",
+                  "value": "true"
+                },
+                {
+                  "key": "model_gender",
+                  "value": "male"
+                },
+                {
+                  "key": "model_age_group",
+                  "value": "adult"
+                },
+                {
+                  "key": "model_framing",
+                  "value": "full_body"
+                },
+                {
+                  "key": "model_scene",
+                  "value": "lifestyle"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/with-photo",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots", "with-photo"]
+            }
+          }
+        },
+        {
+          "name": "Get Slot Detail",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots", "{{slot_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Reschedule Slot",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1,\n  \"scheduled_at\": \"2026-12-07T19:00:00+05:30\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots", "{{slot_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Upload Slot Photo",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "version",
+                  "value": "1"
+                },
+                {
+                  "key": "rights_confirmed",
+                  "value": "true"
+                },
+                {
+                  "key": "garment_visible",
+                  "value": "true"
+                },
+                {
+                  "key": "rate_slabs",
+                  "value": "[]"
+                },
+                {
+                  "key": "show_rate_in_caption",
+                  "value": "false"
+                },
+                {
+                  "key": "detail_level",
+                  "value": "normal"
+                },
+                {
+                  "key": "model_gender",
+                  "value": "male"
+                },
+                {
+                  "key": "model_age_group",
+                  "value": "adult"
+                },
+                {
+                  "key": "model_framing",
+                  "value": "full_body"
+                },
+                {
+                  "key": "model_scene",
+                  "value": "lifestyle"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}/photo",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots", "{{slot_id}}", "photo"]
+            }
+          }
+        },
+        {
+          "name": "Get Slot Photo",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}/photo?kind=thumbnail",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots", "{{slot_id}}", "photo"]
+            }
+          }
+        },
+        {
+          "name": "Duplicate Slot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "duplicate-{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"scheduled_at\": \"2026-12-08T19:00:00+05:30\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}/duplicate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots", "{{slot_id}}", "duplicate"]
+            }
+          }
+        },
+        {
+          "name": "Disable Reel Audio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"version\": 1}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}/audio/disable",
+              "host": ["{{base_url}}"],
+              "path": [
+                "api",
+                "calendar",
+                "slots",
+                "{{slot_id}}",
+                "audio",
+                "disable"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel Slot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"version\": 1}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots", "{{slot_id}}", "cancel"]
+            }
+          }
+        },
+        {
+          "name": "Delete Slot",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"version\": 1}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots", "{{slot_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Generation Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}/generation",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots", "{{slot_id}}", "generation"]
+            }
+          }
+        },
+        {
+          "name": "Retry Failed Generation",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}/generation/retry",
+              "host": ["{{base_url}}"],
+              "path": [
+                "api",
+                "calendar",
+                "slots",
+                "{{slot_id}}",
+                "generation",
+                "retry"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload Smart Plan Photo",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/plan-month/upload",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "plan-month", "upload"]
+            }
+          }
+        },
+        {
+          "name": "Get Smart Plan Upload Thumbnail",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/plan-month/uploads/{{photo_id}}/thumbnail",
+              "host": ["{{base_url}}"],
+              "path": [
+                "api",
+                "calendar",
+                "plan-month",
+                "uploads",
+                "{{photo_id}}",
+                "thumbnail"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Studio Images",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/plan-month/studio-images?page=1&page_size=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "plan-month", "studio-images"]
+            }
+          }
+        },
+        {
+          "name": "Preview Smart Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"2026-12\",\n  \"photos\": [{\"source\": \"upload\", \"pool_photo_id\": \"{{photo_id}}\", \"format\": \"carousel\"}],\n  \"replace_conflicts\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/plan-month/smart/preview",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "plan-month", "smart", "preview"]
+            }
+          }
+        },
+        {
+          "name": "Apply Smart Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "smart-plan-{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"2026-12\",\n  \"photos\": [{\"source\": \"upload\", \"pool_photo_id\": \"{{photo_id}}\", \"format\": \"carousel\"}],\n  \"replace_conflicts\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/plan-month/smart",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "plan-month", "smart"]
+            }
+          }
+        },
+        {
+          "name": "Publish Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}/publish-status",
+              "host": ["{{base_url}}"],
+              "path": [
+                "api",
+                "calendar",
+                "slots",
+                "{{slot_id}}",
+                "publish-status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Post Analytics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}/analytics",
+              "host": ["{{base_url}}"],
+              "path": ["api", "calendar", "slots", "{{slot_id}}", "analytics"]
+            }
+          }
+        },
+        {
+          "name": "Retry Failed Publish",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"confirm\": true}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/calendar/slots/{{slot_id}}/publish/retry",
+              "host": ["{{base_url}}"],
+              "path": [
+                "api",
+                "calendar",
+                "slots",
+                "{{slot_id}}",
+                "publish",
+                "retry"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Review",
+      "item": [
+        {
+          "name": "Review Queue",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/review/queue?status=pending&page=1&page_size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "review", "queue"]
+            }
+          }
+        },
+        {
+          "name": "Pending Count",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/review/pending-count",
+              "host": ["{{base_url}}"],
+              "path": ["api", "review", "pending-count"]
+            }
+          }
+        },
+        {
+          "name": "Review Detail",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/slots/{{slot_id}}/review",
+              "host": ["{{base_url}}"],
+              "path": ["api", "slots", "{{slot_id}}", "review"]
+            }
+          }
+        },
+        {
+          "name": "Approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "approve-{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"revision_id\": \"{{revision_id}}\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/{{slot_id}}/approve",
+              "host": ["{{base_url}}"],
+              "path": ["api", "slots", "{{slot_id}}", "approve"]
+            }
+          }
+        },
+        {
+          "name": "Bulk Approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[{\"slot_id\":\"{{slot_id}}\",\"revision_id\":\"{{revision_id}}\"}]}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/review/bulk-approve",
+              "host": ["{{base_url}}"],
+              "path": ["api", "review", "bulk-approve"]
+            }
+          }
+        },
+        {
+          "name": "Reject and Regenerate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "reject-{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"revision_id\": \"{{revision_id}}\", \"reason_code\": \"color_mismatch\", \"custom_reason\": \"\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/{{slot_id}}/reject",
+              "host": ["{{base_url}}"],
+              "path": ["api", "slots", "{{slot_id}}", "reject"]
+            }
+          }
+        },
+        {
+          "name": "Manual Copy Edit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"revision_id\": \"{{revision_id}}\", \"field\": \"caption\", \"value\": \"Updated caption\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/{{slot_id}}/copy/manual",
+              "host": ["{{base_url}}"],
+              "path": ["api", "slots", "{{slot_id}}", "copy", "manual"]
+            }
+          }
+        },
+        {
+          "name": "AI Copy Edit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"revision_id\": \"{{revision_id}}\", \"field\": \"caption\", \"instruction\": \"Make it more concise.\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/{{slot_id}}/copy/ai",
+              "host": ["{{base_url}}"],
+              "path": ["api", "slots", "{{slot_id}}", "copy", "ai"]
+            }
+          }
+        },
+        {
+          "name": "Replace Review Image",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "revision_id",
+                  "value": "{{revision_id}}"
+                },
+                {
+                  "key": "slide_index",
+                  "value": "0"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/{{slot_id}}/replace-image",
+              "host": ["{{base_url}}"],
+              "path": ["api", "slots", "{{slot_id}}", "replace-image"]
+            }
+          }
+        },
+        {
+          "name": "Auto Approval Setting",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"enabled\": false}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/tenant/settings/auto-approval",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tenant", "settings", "auto-approval"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Instagram Integrations",
+      "item": [
+        {
+          "name": "Get Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/integrations/instagram",
+              "host": ["{{base_url}}"],
+              "path": ["api", "integrations", "instagram"]
+            }
+          }
+        },
+        {
+          "name": "Start OAuth",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/integrations/instagram/connect/start",
+              "host": ["{{base_url}}"],
+              "path": ["api", "integrations", "instagram", "connect", "start"]
+            }
+          }
+        },
+        {
+          "name": "List Pending Pages",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/integrations/instagram/pages",
+              "host": ["{{base_url}}"],
+              "path": ["api", "integrations", "instagram", "pages"]
+            }
+          }
+        },
+        {
+          "name": "Select Page",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"page_id\": \"<meta_page_id>\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/integrations/instagram/select-page",
+              "host": ["{{base_url}}"],
+              "path": ["api", "integrations", "instagram", "select-page"]
+            }
+          }
+        },
+        {
+          "name": "Confirm Replacement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"page_id\": \"<meta_page_id>\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/integrations/instagram/confirm-replace",
+              "host": ["{{base_url}}"],
+              "path": ["api", "integrations", "instagram", "confirm-replace"]
+            }
+          }
+        },
+        {
+          "name": "Request Assisted Setup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kind\": \"assisted_instagram_setup\", \"note\": \"Please help connect our account.\", \"preferred_time\": \"Weekday afternoon\", \"contact_phone\": \"+91 9999999999\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/integrations/instagram/assisted-setup",
+              "host": ["{{base_url}}"],
+              "path": ["api", "integrations", "instagram", "assisted-setup"]
+            }
+          }
+        },
+        {
+          "name": "Retry Failed Connection",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/integrations/instagram/retry-failed",
+              "host": ["{{base_url}}"],
+              "path": ["api", "integrations", "instagram", "retry-failed"]
+            }
+          }
+        },
+        {
+          "name": "Disconnect",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/integrations/instagram",
+              "host": ["{{base_url}}"],
+              "path": ["api", "integrations", "instagram"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

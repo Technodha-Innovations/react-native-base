@@ -26,7 +26,7 @@ function measure() {
       'start',
       '-W',
       '-n',
-      `${config.android.applicationId}/com.rnenterprisebase.MainActivity`,
+      `${config.android.applicationId}/com.technodha.xtensoft.MainActivity`,
     ]);
     const timing = /TotalTime:\s*(\d+)/.exec(text);
     if (!timing)

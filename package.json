@@ -1,8 +1,9 @@
 {
-  "name": "rn-enterprise-base",
-  "version": "1.0.0",
+  "name": "xtensoft",
+  "version": "1.0.1",
   "private": true,
   "scripts": {
+    "preandroid": "node scripts/config/sync.js",
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "lint": "eslint src scripts __tests__ App.js index.js --max-warnings=0",
@@ -41,6 +42,8 @@
     "ios:archive": "node scripts/cli.js ios:archive",
     "security:audit": "npm audit --audit-level=high",
     "security:scan": "node scripts/validation/security.js",
+    "naming:audit": "node scripts/validation/naming-audit.js",
+    "naming:check": "node scripts/validation/naming-audit.js --strict",
     "project:validate": "npm run config:validate && npm run lint && npm run format:check && npm test",
     "project:new": "node scripts/project/new.js",
     "bundle:android": "node scripts/cli.js bundle:android"
@@ -69,6 +72,7 @@
     "react-native-safe-area-context": "5.10.1",
     "react-native-screens": "4.30.0",
     "react-native-svg": "15.16.0",
+    "react-native-video": "6.19.3",
     "semver": "7.8.5",
     "sharp": "0.35.5",
     "zod": "4.6.7",

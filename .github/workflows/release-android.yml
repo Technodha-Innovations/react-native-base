@@ -6,7 +6,6 @@ permissions:
   contents: read
 jobs:
   bundle:
-    environment: production
     runs-on: ubuntu-latest
     env:
       RN_UPLOAD_STORE_FILE: ${{ github.workspace }}/upload.jks

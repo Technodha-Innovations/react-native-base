@@ -24,12 +24,13 @@ jest.mock('@react-navigation/bottom-tabs', () => ({
   createBottomTabNavigator: () =>
     require('@react-navigation/native-stack').createNativeStackNavigator(),
 }));
+const registeredScreens = screens.slice();
 beforeEach(() => {
   screens.length = 0;
   useAuth.mockReturnValue({ enabled: false, authenticated: false });
 });
 afterEach(() => {
-  screens.length = 0;
+  screens.splice(0, screens.length, ...registeredScreens);
 });
 const wrap = () =>
   render(

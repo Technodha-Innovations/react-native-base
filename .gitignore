@@ -46,6 +46,8 @@ xcuserdata/
 **/fastlane/test_output/
 
 # Client credentials and machine-specific configuration
+**/signing.properties
+**/keystore.properties
 .env*
 !.env.example
 *.keystore

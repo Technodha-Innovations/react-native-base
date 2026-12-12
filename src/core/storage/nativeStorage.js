@@ -14,7 +14,7 @@ export const documents = createStorage(AsyncStorage, {
 export const offlineStorage = createStorage(AsyncStorage, {
   namespace: 'offline',
 });
-const service = 'rnenterprisebase.session.v1';
+const service = 'xtensoft.session.v1';
 export const credentials = {
   async read() {
     const entry = await Keychain.getGenericPassword({ service });

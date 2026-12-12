@@ -12,9 +12,9 @@ beforeEach(() => {
   c = JSON.parse(JSON.stringify(original));
   for (const p of [
     'android/app/src/main/AndroidManifest.xml',
-    'ios/RNEnterpriseBase/Info.plist',
-    'ios/RNEnterpriseBase.xcodeproj/project.pbxproj',
-    'ios/RNEnterpriseBase/AppDelegate.swift',
+    'ios/Xtensoft/Info.plist',
+    'ios/Xtensoft.xcodeproj/project.pbxproj',
+    'ios/Xtensoft/AppDelegate.swift',
     'package.json',
   ]) {
     fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true });
@@ -45,23 +45,36 @@ test.each(['bad package', 'com.1bad', 'Com.company', 'com.class'])(
     expect(() => validate(c)).toThrow();
   },
 );
-test('enforces supported target SDK and production HTTPS', () => {
+test('enforces supported target SDK and allows HTTP backends in every profile', () => {
   c.android.targetSdk = 35;
   expect(() => validate(c)).toThrow();
   c.android.targetSdk = 36;
   c.environments.production.apiBaseUrl = 'http://api.example.com';
-  expect(() => validate(c)).toThrow();
+  expect(() => validate(c)).not.toThrow();
+  c.environments.production.apiBaseUrl = 'ftp://api.example.com';
+  expect(() => validate(c)).toThrow(/HTTP or HTTPS/);
 });
 test('validates theme colors', () => {
   c.theme.primary = 'red';
   expect(() => validate(c)).toThrow();
+});
+
+test('an omitted profile selector defaults to the existing development backend for release', () => {
+  delete c.environment;
+  c.environments.development.apiBaseUrl =
+    original.environments.production.apiBaseUrl;
+  sync(root, c, { release: true });
+  expect(() => plan(root, c, { release: true })).not.toThrow();
+  expect(read('src/config/runtimeConfig.js')).toContain(
+    original.environments.production.apiBaseUrl,
+  );
 });
 test('Firebase disabled needs no files and generates no Firebase imports', () => {
   sync(root, c);
   expect(read('src/config/firebase.selected.js')).not.toContain(
     '@react-native-firebase',
   );
-  expect(read('ios/RNEnterpriseBase/AppDelegate.swift')).not.toContain(
+  expect(read('ios/Xtensoft/AppDelegate.swift')).not.toContain(
     'import FirebaseCore',
   );
 });
@@ -112,7 +125,7 @@ test('Firebase can be enabled and disabled idempotently with matching test confi
   );
   const plist = require('plist');
   fs.writeFileSync(
-    path.join(root, 'ios/RNEnterpriseBase/GoogleService-Info.plist'),
+    path.join(root, 'ios/Xtensoft/GoogleService-Info.plist'),
     plist.build({ BUNDLE_ID: c.ios.bundleId, PROJECT_ID: 'fixture-project' }),
   );
   sync(root, c);
@@ -120,7 +133,7 @@ test('Firebase can be enabled and disabled idempotently with matching test confi
   expect(read('src/config/firebase.selected.js')).toContain(
     '@react-native-firebase/messaging',
   );
-  expect(read('ios/RNEnterpriseBase.xcodeproj/project.pbxproj')).toContain(
+  expect(read('ios/Xtensoft.xcodeproj/project.pbxproj')).toContain(
     'GoogleService-Info.plist in Resources',
   );
   expect(read('android/app/src/main/AndroidManifest.xml')).toContain(
@@ -129,10 +142,10 @@ test('Firebase can be enabled and disabled idempotently with matching test confi
   c.firebase.enabled = false;
   c.features.notifications = false;
   sync(root, c);
-  expect(read('ios/RNEnterpriseBase.xcodeproj/project.pbxproj')).not.toContain(
+  expect(read('ios/Xtensoft.xcodeproj/project.pbxproj')).not.toContain(
     'GoogleService-Info.plist in Resources',
   );
-  expect(read('ios/RNEnterpriseBase/AppDelegate.swift')).not.toContain(
+  expect(read('ios/Xtensoft/AppDelegate.swift')).not.toContain(
     'FirebaseApp.configure',
   );
   expect(sync(root, c).changes).toEqual([]);
@@ -152,7 +165,7 @@ test('sync is idempotent and generates versions, tokens and minimal permissions'
   expect(read('android/app/src/main/AndroidManifest.xml')).not.toContain(
     'android.permission.CAMERA',
   );
-  expect(read('ios/RNEnterpriseBase/Info.plist')).not.toContain(
+  expect(read('ios/Xtensoft/Info.plist')).not.toContain(
     'NSCameraUsageDescription',
   );
 });
@@ -170,7 +183,7 @@ test('changing identity requires explicit confirmation', () => {
   expect(read('android/enterprise.generated.gradle')).toContain(
     'com.client.app',
   );
-  expect(read('ios/RNEnterpriseBase.xcodeproj/project.pbxproj')).toContain(
+  expect(read('ios/Xtensoft.xcodeproj/project.pbxproj')).toContain(
     'com.client.ios',
   );
 });
@@ -189,7 +202,7 @@ test('version sync updates both native platforms', () => {
   expect(read('android/enterprise.generated.gradle')).toContain(
     '"version":"2.1.0"',
   );
-  expect(read('ios/RNEnterpriseBase.xcodeproj/project.pbxproj')).toContain(
+  expect(read('ios/Xtensoft.xcodeproj/project.pbxproj')).toContain(
     'CURRENT_PROJECT_VERSION = 10;',
   );
 });
@@ -201,12 +214,10 @@ test('permissions add/remove with no stale native declarations', () => {
   expect(read('android/app/src/main/AndroidManifest.xml')).toContain(
     'android.permission.CAMERA',
   );
-  expect(read('ios/RNEnterpriseBase/Info.plist')).toContain(
-    'NSCameraUsageDescription',
-  );
+  expect(read('ios/Xtensoft/Info.plist')).toContain('NSCameraUsageDescription');
   c.permissions = [];
   sync(root, c);
-  expect(read('ios/RNEnterpriseBase/Info.plist')).not.toContain(
+  expect(read('ios/Xtensoft/Info.plist')).not.toContain(
     'NSCameraUsageDescription',
   );
 });
@@ -237,6 +248,7 @@ test('failed sync restores every modified file and removes new files', () => {
 });
 test('only active public environment is bundled', () => {
   c.environments.staging.apiBaseUrl = 'https://staging.example.com';
+  c.environments.production.apiBaseUrl = 'https://api.example.com';
   c.environment = 'production';
   sync(root, c);
   expect(read('src/config/runtimeConfig.js')).not.toContain(
@@ -244,5 +256,37 @@ test('only active public environment is bundled', () => {
   );
   expect(() => plan(root, c, { release: true })).not.toThrow();
   c.environment = 'staging';
-  expect(() => plan(root, c, { release: true })).toThrow(/production/);
+  sync(root, c);
+  expect(() => plan(root, c, { release: true })).not.toThrow();
+});
+
+test.each(['development', 'staging', 'production'])(
+  'release accepts the selected %s profile and allows HTTP on iOS',
+  profile => {
+    c.environment = profile;
+    c.environments[profile].apiBaseUrl = 'http://200.141.8.36:8001/api';
+    sync(root, c, { release: true });
+    expect(() => plan(root, c, { release: true })).not.toThrow();
+    const plist = require('plist').parse(read('ios/Xtensoft/Info.plist'));
+    expect(plist.NSAppTransportSecurity).toEqual({
+      NSAllowsArbitraryLoads: true,
+    });
+    expect(read('android/app/src/main/AndroidManifest.xml')).toContain(
+      'android:usesCleartextTraffic="true"',
+    );
+    expect(read('src/config/runtimeConfig.js')).toContain(
+      'http://200.141.8.36:8001/api',
+    );
+  },
+);
+
+test('photo-library usage is disclosed on iOS without broad Android photo permissions', () => {
+  sync(root, c);
+  expect(read('ios/Xtensoft/Info.plist')).toContain(
+    'NSPhotoLibraryUsageDescription',
+  );
+  expect(read('android/app/src/main/AndroidManifest.xml')).not.toMatch(
+    /READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_EXTERNAL_STORAGE/,
+  );
+  expect(sync(root, c).changes).toEqual([]);
 });

@@ -5,6 +5,10 @@ const cp = require('node:child_process');
 const crypto = require('node:crypto');
 const { ROOT, sync, plan, firebaseCheck } = require('./config/sync');
 const { validate } = require('./config/schema');
+const {
+  assertVerifiedJar,
+  assertSignerFingerprint,
+} = require('./android/verify-signature');
 const root = ROOT;
 const args = process.argv.slice(3);
 const option = name => {
@@ -367,6 +371,8 @@ async function main(command) {
       break;
     case 'android:release:verify': {
       sync(root, null, { release: true, dryRun: true });
+      // Resolve the current local/CI upload key without exposing passwords.
+      gradle([':app:validateUploadSigning']);
       const file = path.resolve(
         option('artifact') ||
           path.join(
@@ -376,18 +382,29 @@ async function main(command) {
       );
       artifactMetadata(file);
       const java = androidEnv().JAVA_HOME;
-      run(
+      const verification = cp.spawnSync(
         path.join(
           java,
           'bin',
           process.platform === 'win32' ? 'jarsigner.exe' : 'jarsigner',
         ),
-        ['-verify', '-strict', file],
+        ['-J-Duser.language=en', '-J-Duser.country=US', '-verify', file],
+        { encoding: 'utf8', windowsHide: true },
       );
-      const expected = process.env.RN_UPLOAD_CERT_SHA256;
+      // Android upload certificates can be self-signed. Verify signatures and
+      // complete content coverage, then compare the signer with our actual key.
+      assertVerifiedJar(verification);
+      const expected =
+        process.env.RN_UPLOAD_CERT_SHA256 ||
+        JSON.parse(
+          fs.readFileSync(
+            path.join(root, 'artifacts/upload-signing.json'),
+            'utf8',
+          ),
+        ).certificateSha256;
       if (!expected)
         throw new Error(
-          'Set RN_UPLOAD_CERT_SHA256 to the expected upload certificate fingerprint. Certificate identity is not verified without it.',
+          'No upload certificate fingerprint was available for verification.',
         );
       const cert = probe(
         path.join(
@@ -395,13 +412,15 @@ async function main(command) {
           'bin',
           process.platform === 'win32' ? 'keytool.exe' : 'keytool',
         ),
-        ['-printcert', '-jarfile', file],
+        [
+          '-J-Duser.language=en',
+          '-J-Duser.country=US',
+          '-printcert',
+          '-jarfile',
+          file,
+        ],
       );
-      if (
-        !cert.ok ||
-        !cert.output.replace(/:/g, '').includes(expected.replace(/:/g, ''))
-      )
-        throw new Error('Signing fingerprint mismatch');
+      assertSignerFingerprint(cert, expected);
       console.log(
         'AAB signing certificate matched. Run bundletool validate and inspect device APKs before release (README.md#android-release).',
       );
@@ -415,15 +434,15 @@ async function main(command) {
       sync(root, null, { release: true });
       run('xcodebuild', [
         '-workspace',
-        'ios/RNEnterpriseBase.xcworkspace',
+        'ios/Xtensoft.xcworkspace',
         '-scheme',
-        'RNEnterpriseBase',
+        'Xtensoft',
         '-configuration',
         'Release',
         '-destination',
         'generic/platform=iOS',
         '-archivePath',
-        'artifacts/RNEnterpriseBase.xcarchive',
+        'artifacts/Xtensoft.xcarchive',
         'archive',
       ]);
       break;

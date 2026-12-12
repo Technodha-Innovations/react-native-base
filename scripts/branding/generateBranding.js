@@ -5,6 +5,7 @@ const sharp = require('sharp');
 const crypto = require('node:crypto');
 const { ROOT: DEFAULT_ROOT, sync } = require('../config/sync');
 const { withAttribution } = require('../lib/attribution');
+const { addSplashAssets } = require('./generateSplashAssets');
 async function brand({
   root: ROOT = DEFAULT_ROOT,
   dryRun = process.argv.includes('--dry-run'),
@@ -20,6 +21,23 @@ async function brand({
   const m = await sharp(source).metadata();
   if (m.format !== 'png' || m.width !== m.height || m.width < 1024)
     throw new Error('Logo must be square PNG, at least 1024 x 1024.');
+  const adaptiveSource =
+    c.branding.adaptiveForeground &&
+    path.resolve(ROOT, c.branding.adaptiveForeground);
+  if (adaptiveSource) {
+    const adaptive = await sharp(adaptiveSource).metadata();
+    if (
+      adaptive.format !== 'png' ||
+      adaptive.width !== adaptive.height ||
+      adaptive.width < 1024 ||
+      !adaptive.hasAlpha
+    )
+      throw new Error(
+        'Adaptive foreground must be a square transparent PNG, at least 1024 x 1024.',
+      );
+  }
+  const background = c.branding.iconBackground || c.theme.primary;
+  const flatBackground = c.branding.iconBackground || c.theme.light.background;
   const outputs = new Map();
   for (const [density, size] of Object.entries({
     mdpi: 48,
@@ -28,30 +46,44 @@ async function brand({
     xxhdpi: 144,
     xxxhdpi: 192,
   })) {
-    for (const name of ['ic_launcher', 'ic_launcher_round'])
+    for (const name of ['ic_launcher', 'ic_launcher_round']) {
+      const image = sharp(source)
+        .resize(size, size)
+        .flatten({ background: flatBackground });
+      if (name === 'ic_launcher_round')
+        image.ensureAlpha().composite([
+          {
+            input: Buffer.from(
+              `<svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="white"/></svg>`,
+            ),
+            blend: 'dest-in',
+          },
+        ]);
       outputs.set(
         `android/app/src/main/res/mipmap-${density}/${name}.png`,
-        await sharp(source)
-          .resize(size, size)
-          .flatten({ background: c.theme.light.background })
-          .png()
-          .toBuffer(),
+        await image.png().toBuffer(),
       );
+    }
     const dimension = Math.round((size * 108) / 48),
       inner = Math.round(dimension * 0.6);
     outputs.set(
       `android/app/src/main/res/mipmap-${density}/ic_launcher_foreground.png`,
-      await sharp(source)
-        .resize(inner, inner)
-        .extend({
-          top: Math.floor((dimension - inner) / 2),
-          bottom: Math.ceil((dimension - inner) / 2),
-          left: Math.floor((dimension - inner) / 2),
-          right: Math.ceil((dimension - inner) / 2),
-          background: '#00000000',
-        })
-        .png()
-        .toBuffer(),
+      adaptiveSource
+        ? await sharp(adaptiveSource)
+            .resize(dimension, dimension)
+            .png()
+            .toBuffer()
+        : await sharp(source)
+            .resize(inner, inner)
+            .extend({
+              top: Math.floor((dimension - inner) / 2),
+              bottom: Math.ceil((dimension - inner) / 2),
+              left: Math.floor((dimension - inner) / 2),
+              right: Math.ceil((dimension - inner) / 2),
+              background: '#00000000',
+            })
+            .png()
+            .toBuffer(),
     );
   }
   const items = [];
@@ -68,12 +100,12 @@ async function brand({
     ['ios-marketing', 1024, [1]],
   ])
     for (const scale of scales) {
-      const filename = `icon-${idiom}-${size}-${scale}.png`;
+      const filename = `app-icon-${idiom}-${size}pt-${scale}x.png`;
       outputs.set(
-        `ios/RNEnterpriseBase/Images.xcassets/AppIcon.appiconset/${filename}`,
+        `ios/Xtensoft/Images.xcassets/AppIcon.appiconset/${filename}`,
         await sharp(source)
           .resize(Math.round(size * scale))
-          .flatten({ background: c.theme.light.background })
+          .flatten({ background: flatBackground })
           .removeAlpha()
           .png()
           .toBuffer(),
@@ -86,7 +118,7 @@ async function brand({
       });
     }
   outputs.set(
-    'ios/RNEnterpriseBase/Images.xcassets/AppIcon.appiconset/Contents.json',
+    'ios/Xtensoft/Images.xcassets/AppIcon.appiconset/Contents.json',
     Buffer.from(
       JSON.stringify(
         { images: items, info: { version: 1, author: 'xcode' } },
@@ -105,15 +137,16 @@ async function brand({
   outputs.set(
     'android/app/src/main/res/values/branding.xml',
     Buffer.from(
-      `<resources><color name="launcher_background">${c.theme.primary}</color></resources>`,
+      `<resources><color name="launcher_background">${background}</color></resources>`,
     ),
   );
   if (c.branding.splash)
     throw new Error(
       'Custom splash artwork is not automated yet. Use native Android windowSplashScreen and iOS LaunchScreen.storyboard; see README.md#configuration. No assets were changed.',
     );
+  await addSplashAssets(outputs, source, background);
   for (const [filename, content] of outputs)
-    if (filename.endsWith('.xml'))
+    if (filename.endsWith('.xml') || filename.endsWith('.storyboard'))
       outputs.set(
         filename,
         Buffer.from(withAttribution(filename, content.toString('utf8'))),

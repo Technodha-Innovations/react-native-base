@@ -21,4 +21,4 @@ jobs:
       - run: npm ci
       - run: npm run config:sync
       - run: bundle exec pod install --project-directory=ios
-      - run: xcodebuild -workspace ios/RNEnterpriseBase.xcworkspace -scheme RNEnterpriseBase -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -workspace ios/Xtensoft.xcworkspace -scheme Xtensoft -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

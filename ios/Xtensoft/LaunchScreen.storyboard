@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- created by Lakshit Desai -->
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="15702" targetRuntime="iOS.CocoaTouch" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="brand-controller">
+  <device id="retina4_7" orientation="portrait" appearance="light"/>
+  <dependencies><deployment identifier="iOS"/><plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="15704"/><capability name="Safe area layout guides" minToolsVersion="9.0"/><capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/></dependencies>
+  <scenes><scene sceneID="brand-scene"><objects>
+    <viewController id="brand-controller" sceneMemberID="viewController"><view key="view" contentMode="scaleToFill" id="brand-view">
+      <rect key="frame" x="0.0" y="0.0" width="375" height="667"/><autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+      <subviews><imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AppBrandLogo" translatesAutoresizingMaskIntoConstraints="NO" id="brand-logo"><rect key="frame" x="139.5" y="285.5" width="96" height="96"/><constraints><constraint firstAttribute="width" constant="96" id="brand-width"/><constraint firstAttribute="height" constant="96" id="brand-height"/></constraints></imageView></subviews>
+      <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+      <constraints><constraint firstItem="brand-logo" firstAttribute="centerX" secondItem="brand-view" secondAttribute="centerX" id="brand-center-x"/><constraint firstItem="brand-logo" firstAttribute="centerY" secondItem="brand-view" secondAttribute="centerY" id="brand-center-y"/></constraints>
+      <viewLayoutGuide key="safeArea" id="brand-safe-area"/>
+    </view></viewController><placeholder placeholderIdentifier="IBFirstResponder" id="brand-responder" userLabel="First Responder" sceneMemberID="firstResponder"/>
+  </objects></scene></scenes><resources><image name="AppBrandLogo" width="96" height="96"/></resources>
+</document>

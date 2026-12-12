@@ -26,6 +26,31 @@ function fixture(refresh = jest.fn().mockResolvedValue(value('next'))) {
     session: createSession({ storage, refresh, cleanup }),
   };
 }
+
+test('profile changes survive an overlapping token refresh and are persisted', async () => {
+  let finishRefresh;
+  const { session, storage } = fixture(
+    () =>
+      new Promise(resolve => {
+        finishRefresh = resolve;
+      }),
+  );
+  await session.login(value());
+  const pending = session.refresh();
+  const user = { id: '1', first_name: 'Updated', role: 'member' };
+  await session.updateUser(user);
+  finishRefresh(value('refreshed'));
+  await pending;
+  expect(session.snapshot().user).toEqual(user);
+  expect(session.snapshot().roles).toEqual(['member']);
+  expect(storage.save).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      accessToken: 'refreshed',
+      user,
+      roles: ['member'],
+    }),
+  );
+});
 test('login persists in credential adapter, restores and logs out', async () => {
   const { session, storage, cleanup } = fixture();
   await session.login(value());

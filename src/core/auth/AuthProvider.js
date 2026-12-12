@@ -1,6 +1,6 @@
 // created by Lakshit Desai
 import React, { createContext, useContext, useMemo } from 'react';
-import { session, login } from '../../services/runtime';
+import { logout, login } from '../../services/runtime';
 import { useAuthStore } from '../../store/stores';
 import config from '../../config/runtimeConfig';
 import { AppError } from '../errors/AppError';
@@ -16,7 +16,7 @@ export function AuthProvider({ children }) {
           throw new AppError('AUTH_DISABLED', 'Authentication is disabled');
         return login(input);
       },
-      logout: () => session.logout(),
+      logout,
       hasRole: role => state.roles.includes(role),
     }),
     [state],

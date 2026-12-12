@@ -1,5 +1,5 @@
 # created by Lakshit Desai
-appId: com.rnenterprisebase
+appId: com.technodha.xtensoft
 ---
 - launchApp:
     clearState: false

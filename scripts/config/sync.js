@@ -132,9 +132,7 @@ function firebaseCheck(root, c) {
     )
   )
     throw new Error('google-services.json package mismatch');
-  const ios = plist.parse(
-    read(root, 'ios/RNEnterpriseBase/GoogleService-Info.plist'),
-  );
+  const ios = plist.parse(read(root, 'ios/Xtensoft/GoogleService-Info.plist'));
   if (ios.BUNDLE_ID !== c.ios.bundleId)
     throw new Error('GoogleService-Info.plist bundle mismatch');
   if (android.project_info?.project_id !== ios.PROJECT_ID)
@@ -170,10 +168,21 @@ function plan(root, input, options = {}) {
     throw new Error('Published protection cannot be unset');
   const report = firebaseCheck(root, c);
   const selected = c.environments[c.environment];
-  if (options.release && c.environment !== 'production')
-    throw new Error('Release requires production environment');
   if (options.release && !selected.apiBaseUrl && c.features.auth)
-    throw new Error('Production backend is required');
+    throw new Error('An active backend is required');
+  if (options.release && c.release.requireProductionHttps) {
+    if (c.environment !== 'production')
+      throw new Error(
+        'Release requires the production profile when release.requireProductionHttps is true.',
+      );
+    if (
+      selected.apiBaseUrl &&
+      new URL(selected.apiBaseUrl).protocol !== 'https:'
+    )
+      throw new Error(
+        'Release requires an HTTPS backend when release.requireProductionHttps is true.',
+      );
+  }
   const files = {};
   const put = (p, v) => {
     files[p] = withAttribution(p, v);
@@ -233,6 +242,14 @@ function plan(root, input, options = {}) {
       .replace(/&quot;/g, '\\"')}</string>\n</resources>\n`,
   );
   let manifest = read(root, 'android/app/src/main/AndroidManifest.xml');
+  // React Native's Gradle plugin forces its cleartext placeholder off in release.
+  // Keep this requested app-wide HTTP policy explicit in the actual manifest.
+  manifest = replaceExactly(
+    manifest,
+    /android:usesCleartextTraffic="[^"]*"/,
+    'android:usesCleartextTraffic="true"',
+    'HTTP transport policy',
+  );
   manifest = manifest.replace(
     /android:allowBackup="false"(?:\s+android:dataExtractionRules="@xml\/data_extraction_rules")?/,
     'android:allowBackup="false"\n      android:dataExtractionRules="@xml/data_extraction_rules"',
@@ -286,7 +303,7 @@ function plan(root, input, options = {}) {
       'manifest links',
     ),
   );
-  const info = plist.parse(read(root, 'ios/RNEnterpriseBase/Info.plist'));
+  const info = plist.parse(read(root, 'ios/Xtensoft/Info.plist'));
   Object.values(permissions)
     .flatMap(p => p.ios)
     .forEach(k => delete info[k]);
@@ -303,13 +320,17 @@ function plan(root, input, options = {}) {
     },
   ];
   info.NSAppTransportSecurity = {
-    NSAllowsArbitraryLoads: false,
-    NSAllowsLocalNetworking: c.environment === 'development',
+    NSAllowsArbitraryLoads: true,
   };
   if (c.features.notifications)
     info.UIBackgroundModes = ['remote-notification'];
   else delete info.UIBackgroundModes;
-  put('ios/RNEnterpriseBase/Info.plist', plist.build(info) + '\n');
+  const orderedInfo = Object.fromEntries(
+    Object.entries(info).sort(([first], [second]) =>
+      first.localeCompare(second),
+    ),
+  );
+  put('ios/Xtensoft/Info.plist', plist.build(orderedInfo) + '\n');
   const entitlements = {
     'com.apple.developer.associated-domains': c.navigation.universalLinks.map(
       h => 'applinks:' + h,
@@ -317,11 +338,8 @@ function plan(root, input, options = {}) {
   };
   if (c.features.notifications)
     entitlements['aps-environment'] = '$(APS_ENVIRONMENT)';
-  put(
-    'ios/RNEnterpriseBase/Enterprise.entitlements',
-    plist.build(entitlements) + '\n',
-  );
-  let project = read(root, 'ios/RNEnterpriseBase.xcodeproj/project.pbxproj');
+  put('ios/Xtensoft/Enterprise.entitlements', plist.build(entitlements) + '\n');
+  let project = read(root, 'ios/Xtensoft.xcodeproj/project.pbxproj');
   project = replaceExactly(
     project,
     /PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g,
@@ -375,7 +393,7 @@ function plan(root, input, options = {}) {
     project = replaceExactly(
       project,
       /\/\* Begin PBXFileReference section \*\//,
-      `/* Begin PBXFileReference section */\n\t\tEE0000000000000000000002 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "RNEnterpriseBase/GoogleService-Info.plist"; sourceTree = "<group>"; };`,
+      `/* Begin PBXFileReference section */\n\t\tEE0000000000000000000002 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Xtensoft/GoogleService-Info.plist"; sourceTree = "<group>"; };`,
       'Firebase file reference',
     );
     project = replaceExactly(
@@ -403,8 +421,8 @@ function plan(root, input, options = {}) {
           !line.includes('EE0000000000000000000002'),
       )
       .join('\n');
-  put('ios/RNEnterpriseBase.xcodeproj/project.pbxproj', project);
-  let delegate = read(root, 'ios/RNEnterpriseBase/AppDelegate.swift');
+  put('ios/Xtensoft.xcodeproj/project.pbxproj', project);
+  let delegate = read(root, 'ios/Xtensoft/AppDelegate.swift');
   delegate = replaceExactly(
     delegate,
     /\/\/ ENTERPRISE_FIREBASE_IMPORT_START[\s\S]*?\/\/ ENTERPRISE_FIREBASE_IMPORT_END/,
@@ -423,7 +441,7 @@ function plan(root, input, options = {}) {
     'forBundleRoot: "index"',
     'iOS development entry',
   );
-  put('ios/RNEnterpriseBase/AppDelegate.swift', delegate);
+  put('ios/Xtensoft/AppDelegate.swift', delegate);
   put(
     'ios/enterprise.generated.json',
     json({

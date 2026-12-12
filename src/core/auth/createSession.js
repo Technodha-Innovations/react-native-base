@@ -5,18 +5,19 @@ function validateSession(s) {
     !s ||
     typeof s.accessToken !== 'string' ||
     !s.accessToken ||
-    typeof s.refreshToken !== 'string' ||
-    !s.refreshToken ||
+    (!(typeof s.refreshToken === 'string' && s.refreshToken) &&
+      !(s.refreshMode === 'cookie' && s.refreshToken === null)) ||
     !Number.isFinite(s.expiresAt) ||
     s.expiresAt <= 0
   )
     throw new AppError(
       'INVALID_SESSION',
-      'Backend must return accessToken, refreshToken and expiresAt (epoch milliseconds)',
+      'Backend must return accessToken, expiresAt and a refresh token or a managed refresh cookie',
     );
   return {
     accessToken: s.accessToken,
     refreshToken: s.refreshToken,
+    ...(s.refreshMode === 'cookie' ? { refreshMode: 'cookie' } : {}),
     expiresAt: s.expiresAt,
     user: s.user || null,
     roles: Array.isArray(s.roles)
@@ -33,6 +34,7 @@ function createSession({
   let current = null,
     flight = null,
     generation = 0;
+  let userRevision = 0;
   const listeners = new Set();
   let writes = Promise.resolve();
   const emit = () => listeners.forEach(fn => fn(snapshot()));
@@ -84,27 +86,52 @@ function createSession({
     emit();
     return snapshot();
   }
+  async function updateUser(user) {
+    if (!current) throw new AppError('UNAUTHORIZED', 'No active session');
+    const gen = generation;
+    await persist(async () => {
+      if (gen !== generation || !current) return;
+      const next = {
+        ...current,
+        user,
+        roles: user?.role ? [user.role] : current.roles,
+      };
+      await storage.save(next);
+      if (gen === generation) {
+        current = next;
+        userRevision++;
+        emit();
+      }
+    });
+  }
   async function refreshOnce() {
     if (flight) return flight;
     if (!current) throw new AppError('UNAUTHORIZED', 'No active session');
     const gen = generation,
-      token = current.refreshToken;
+      token = current.refreshToken,
+      revision = userRevision;
     const task = (async () => {
       try {
-        const next = validateSession(await refresh(token));
+        let next = validateSession(await refresh(token));
         if (gen !== generation)
           throw new AppError(
             'SESSION_CHANGED',
             'Session changed during refresh',
           );
         await persist(async () => {
-          if (gen === generation) await storage.save(next);
+          if (gen === generation) {
+            if (revision !== userRevision)
+              next = { ...next, user: current.user, roles: current.roles };
+            await storage.save(next);
+          }
         });
         if (gen !== generation)
           throw new AppError(
             'SESSION_CHANGED',
             'Session changed during refresh',
           );
+        if (revision !== userRevision)
+          next = { ...next, user: current.user, roles: current.roles };
         current = next;
         emit();
         return next.accessToken;
@@ -120,6 +147,7 @@ function createSession({
   }
   return {
     login,
+    updateUser,
     logout,
     restore,
     refresh: refreshOnce,

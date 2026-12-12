@@ -1,12 +1,92 @@
 <!-- created by Lakshit Desai -->
 
-# RN Enterprise Base — Complete Guide
+# Xtensoft — Complete Guide
 
-Reusable React Native **Community CLI** foundation with JavaScript application source (`.js`, including components containing JSX syntax), Android and iOS native projects, Hermes and the New Architecture. The base starts blank; add your own screens. Root `index.js` registers root `App.js`.
+The November 28 Plan a post update follows the current deployed Calendar form (`calendar.js` / `calendar-markup.js`). It adds editable SKU, product category/type, fabric/colour, detail level, creative direction, preferred background, model look/hair/pose and age range. Photo analysis reads `facts` and fills these fields; user corrections are included in the versioned multipart `/calendar/slots/with-photo` request. Model suggestions come from `/studio/options` with the same `men`/`women` segment selection as the web form; submitted optional suggestions retain their labels. The web's controlled category/gender/framing/detail/age choices remain available, and returned product categories are used when supplied. Age detail determines the `child`/`adult` group, while scene detail accompanies the canonical scene. Scheduling checks the 72-hour lead time, keeps idempotency on retry, resets photo confirmations on replacement and shows the API's `plan_included` message rather than assuming a wallet charge. No live post was scheduled during implementation.
+
+The November 28 Wallet update follows the deployed [Wallet page](http://200.141.8.36:8001/static/js/pages/wallet.js) and [subscription view](http://200.141.8.36:8001/static/js/core/subscription-view.js). Plan and usage load from `/billing/subscription`, replacing the failing `/team/billing` dependency. It renders `subscription.plan`, status, `period_start`/`period_end`, `usage.credits.balance/plan/pack`, monthly post/carousel/reel quotas, team `usage.seats`, and returned plan banners. Missing usage stays unknown; explicit null limits display unlimited usage. Transactions and orders use server filters, page sizes 10/25/50 and returned pagination totals. Orders include their plan snapshot, amount, credits, status and India-time date. Owners can open the web Recharge page; members can confirm a notify-owner request. No screenshots' balances, quotas or account-specific history are copied into the app.
+
+Dashboard and Library display existing API videos, including files attached to failed runs. Missing playback URLs are resolved through run details regardless of the summary status. These cards only fetch and play existing media; they do not start video generation.
+
+The November 27 screenshot follow-up fixes shared outlined/disabled button labels and expands Calendar slot details into an editable garment form: SKU, name, fabric, colour, model direction, price, MOQ, detail level, rate slabs and caption/consent flags. A replacement photo uses the existing versioned multipart endpoint; metadata-only changes use PATCH on the selected slot. The form reloads the slot after saving and reports a mismatch instead of claiming success when a field was not retained. Field aliases and existing rate-row keys are preserved from the returned slot; new price/MOQ/rate fields still require validation against the deployed schema.
+
+Calendar dropdowns read matching fields from the authenticated taxonomy response or options included in the slot/photo-analysis response. Fields absent from those responses retain only documented enum choices and the current saved value; a complete Calendar-options response is still needed to supply additional enum values. Studio taxonomy/relations and other existing resource dropdowns continue to use their APIs. Filter/page-size and contract enum choices remain local UI values.
+
+Video mapping accepts structured/signed URLs and video lists. Dashboard and Library resolve missing playback URLs through live run details, show failure information for records with no generated file and keep playback inside the app. Retry refreshes the run/review response to obtain a renewed URL. Signed query strings are used unchanged rather than adding cache/download parameters. Device decoding and the deployed video response fields still require authenticated verification; a failure status alone does not determine whether an existing video file can be played.
+
+The November 27 client update follows [Mobile App Integration Changes](config/contracts/mobile-client-changes.md). Account → Company Profile supports the Step 1 business fields and required English/Hindi/Hinglish/Gujarati content language, prefilled from the server. Dashboard offers a Step 1 setup link when requested by the profile response. Saving sends the four documented Step 1 fields; later onboarding steps are not implemented by this update. Product Studio shows held/charged/returned credit status and opens a live job failure screen with reason, attempts, completion time and expandable technical details. Calendar fetches active festivals in cached month ranges, shows up to two names per day and opens all names and notes in a bottom sheet.
+
+Video form updates include a 15s/30s duration choice, a required 500-character theme description, one reference image and gender/model count/relation. The garment section and image-only controls are hidden in video mode; image generation controls and payload remain unchanged. Video requests through the existing asynchronous `/product-studio/jobs` adapter now include `photoshoot.video.duration_seconds`, use `theme_custom` exclusively and omit removed garment/appearance fields. The new guide also illustrates a direct `/product-studio/generate` body with uploaded URL references, but supplies neither the native upload-to-URL contract nor its response shape. Migration to that direct route is pending those details; the existing job/scenario flow is retained. No live 15s/30s video has been generated or charged as part of this update. Thirty-second credit cost is left to the provider rather than inferred from the fifteen-second price.
+
+The November 17 design update implements the supplied XTENSOFT.zip screens. The bottom navigation is **Dashboard, Calendar, Studio, Review, Account**. Calendar opens Plan a post, Plan this month and Calendar post details; Review opens post details, copy editing and approval actions. Account includes Instagram, Content Library and Wallet. Wallet is also available from the header credit balance. The visible app brand remains Sneezeit.
+
+The November 19 API update follows the supplied Calendar, Review and Integrations guides and the authoritative Postman folder `24 Mobile App - Calendar, Review and Integrations`. Its credential-free contract snapshot is [config/contracts/mobile-api.postman_collection.json](config/contracts/mobile-api.postman_collection.json). Single-post creation uses atomic multipart upload, explicit India-time offsets, three square carousel slides or a 16-second portrait Reel. Calendar uses backend quota and availability, versioned edits and lifecycle status queries. Smart Plan renders all server preview rows, including blocked/unavailable messages, and applies the same confirmed payload. Review uses current revision IDs, refreshes after copy/image edits and restricts decisions to approvers. Instagram uses the returned OAuth URL, refreshes on browser return, supports pending Page selection and requires confirmation before account replacement or disconnect. Requests preserve idempotency keys for retries of the same create, duplicate, decision or Smart Plan action; conflicts refresh server data and display its message.
+
+Product Studio sources load through the Smart Plan image endpoint. The November 30 picker fix reads the returned `thumbnail`, keeps every source card visible, supports `has_more` and pagination metadata, and carries the chosen photo/title into the monthly plan. The deployed web Calendar confirms the direct `{ source: "studio", studio_run_id, format }` contract; Studio selections now use the original run reference for preview/apply instead of downloading and re-uploading a thumbnail. Photos without a preview can still be selected when the run reference exists; records without a run reference are disabled. Adding a photo resets the image confirmations. Protected same-origin previews use workspace authentication, and external hosts do not receive the access token. No live schedule was created during verification.
+
+The November 30 calendar view update preserves the original gradient banner, Calendar/Review tabs, Plan this month and Plan a post buttons, period navigation, Week/Month selector, Search, Status and Rows per page controls. **Plan this month** opens the new month grid; **Week** opens the seven-day strip. Selecting a date keeps the current view and shows that day's time-ordered posts underneath, with status dots, festival details, post navigation and a New post action prefilled for the selected date. Festivals are enabled by default and can be toggled independently of post-status filters. The status chips below the original controls follow the web groups, including photo-less reservations, auto-approved schedules and generation/publishing failures, and stay synchronized with the Status dropdown. Clear all restores All posts and Festivals. Slot data and festival notes come from the existing authenticated APIs. The bulk upload/Studio photo planning form remains accessible as **Plan multiple posts**.
+
+This Xtensoft app includes the screens below, using the supplied sign-in, dashboard, Wallet and Product Studio SVG references and available Figma design context. Original artwork is bundled in `src/assets/`; Plus Jakarta Sans and Inter fonts are registered for Android and iOS. Rebuild the native app after pulling these changes to include the fonts. The sign-in banner retains its two orbiting dots, with background/reduced-motion handling. Font licenses are in `src/assets/fonts/`.
+
+The supplied `AppIcons (2).zip` now provides the Xtensoft launcher icon, sign-in/header logo and native launch-screen artwork. Brand sources live in `src/assets/branding/`: `xtensoft-app-icon.png` is the original 1024px master, `xtensoft-logo.png` is its 256px in-app version, `xtensoft-adaptive-foreground.png` preserves the supplied Android padding/transparency, and `xtensoft-play-store-icon.png` is the supplied 512px store export. Android uses standard `ic_launcher`, `ic_launcher_round` and `ic_launcher_foreground` resource names; iOS icon filenames state their device, point size and scale. Rebuild the native app to see launcher/splash changes.
+
+All UI assets have descriptive kebab-case names. Look in `src/assets/icons/` for icons such as `header-notifications.svg`, `nav-dashboard-active.svg` and `settings-password.svg`; `src/assets/images/` contains photos such as `library-women-kurti.jpg`; `src/assets/illustrations/sign-in-orbit-rings.svg` contains the sign-in decoration. `src/designSystem/workspaceAssets.js` is the searchable catalog, used as `<DesignAsset id="header-notifications" />`. Original SVG contents, colors and root dimensions are preserved. Selected navigation icons use the `-active` suffix.
+
+| Route                     | Figma screen title                   | Source                                         |
+| ------------------------- | ------------------------------------ | ---------------------------------------------- |
+| `SignIn`                  | Sign In — Xtensoft AI Studio         | `src/screens/SignInScreen.js`                  |
+| `Dashboard`               | Dashboard — Redesigned               | `src/screens/DashboardScreen.js`               |
+| `Wallet`                  | Wallet — Redesigned                  | `src/screens/WalletScreen.js`                  |
+| `ProductStudio`           | Product Studio — Redesigned          | `src/screens/ProductStudioScreen.js`           |
+| `ContentLibrary`          | Content Library — Redesigned         | `src/screens/ContentLibraryScreen.js`          |
+| `ReviewOutput`            | Review Output                        | `src/screens/ReviewOutputScreen.js`            |
+| `Account`                 | Account — Aurora AI                  | `src/screens/AccountScreen.js`                 |
+| `ProfileSecurityProfile`  | Profile & Security — Profile         | `src/screens/ProfileSecurityProfileScreen.js`  |
+| `BrandKitConfiguration`   | Brand Kit Configuration — Redesigned | `src/screens/BrandKitConfigurationScreen.js`   |
+| `ProfileSecurityPassword` | Profile & Security — Password        | `src/screens/ProfileSecurityPasswordScreen.js` |
+| `ProfileSecuritySessions` | Profile & Security — Sessions        | `src/screens/ProfileSecuritySessionsScreen.js` |
+| `Notification`            | Notification                         | `src/screens/NotificationScreen.js`            |
+| `Calendar`                | Calendar — Xtensoft AI Studio        | `src/screens/CalendarScreen.js`                |
+| `CalendarPost`            | Calendar post details                | `src/screens/CalendarPostScreen.js`            |
+| `PlanPost`                | Plan a post — Xtensoft AI Studio     | `src/screens/PlanPostScreen.js`                |
+| `PlanMonth`               | Plan this month — Xtensoft AI Studio | `src/screens/PlanMonthScreen.js`               |
+| `ReviewApproval`          | Review and approval                  | `src/screens/ReviewApprovalScreen.js`          |
+| `SlotReview`              | Review post details                  | `src/screens/SlotReviewScreen.js`              |
+| `Instagram`               | Instagram — Xtensoft AI Studio       | `src/screens/InstagramScreen.js`               |
+
+The app opens on **Sign In**, matching the supplied SVG, including its typography, navy banner, original artwork and credential card. The active configuration enables JWT authentication against the supplied Xtensoft API at `http://200.141.8.36:8001/api`. Workspace routes require a session. Dashboard, Content Library, Wallet, Notifications, Brand Kit, Account Info, Password and Security use API responses with loading, error, retry and empty states. Reference fixtures are used only when API integration is explicitly disabled for local UI previews. HTTP and HTTPS backends are supported in release builds as well as debug builds. A production profile is not required to build a release.
+
+Wallet and the shared header read the same authenticated balance; transaction history comes from the server. Recharge and setup continue to direct users to their Provider Admin. Product Studio loads taxonomy options and credit costs, uploads selected reference images as base64 data URLs, confirms generation, submits an idempotent photoshoot job and polls its status. The currently deployed server has no `/studio/options` endpoint, so the client falls back to the individual taxonomy endpoints. Category and segment selections send their keys; the remaining taxonomy fields send the labels expected by the server. Library sends search, type, status, date range and pagination parameters to the server. Its custom date picker supports inclusive ranges, cancellation and calendar presets. Library, Studio and Brand Kit animation controls share the themed dropdown; workspace confirmations use the shared themed alert host.
+
+Product video uses the same Product Studio screen. Switching image/video preserves separate drafts and references. Video references must be JPG, PNG or WEBP, larger than 50 KB and smaller than 5 MB. Groups of two or more models require a relation. Themes are free text in video mode and do not call `/themes`. Saved Brand Kit outro duration is reflected in the preview. The existing asynchronous adapter first requests a scenario from `/studio/plan-video`, allows prompt editing, then sends `approved_video_plan` with an idempotent `/product-studio/jobs` request. Form/reference changes invalidate the previous review. See the November 27 integration note above for the pending direct-generation contract and live verification limits.
+
+After the server accepts a photoshoot, Studio opens Content Library. The pending photoshoot card appears above Search and status updates automatically every three seconds. A shared monitor follows the job across screens; the Studio summary and Generate button no longer show generation spinners. Failed status requests retry every ten seconds; polling has no five-minute cutoff and refreshes when the app regains focus or reconnects. Creation controls remain locked until the job reaches a terminal state. Successful completion clears both mode drafts, reference photos and reviewed video prompts, while Content Library keeps the result link and preview. Failed/cancelled jobs and failed submissions preserve inputs for correction or an explicit retry. Plan a post and successful monthly scheduling also clear their creation drafts. Saved account, company and Brand Kit settings remain visible after saving; password fields clear after a successful change. Calendar generation and publishing show progress loaders.
+
+The public demo credentials **`demo@xtensoft.com` / `Demo@123`** apply only to development UI previews with authentication disabled. They are disabled in the active API configuration and are not backend credentials. Sign in with an existing backend account. The supplied Postman sample account returned `email_not_found`; authenticated live verification still needs a working test account. No live generation, payment, password or account mutation has been performed during implementation.
+
+Sign-in normalizes the server's `access_token`, `expires_in` and user fields. Refresh uses the server-managed native refresh cookie when no refresh token is returned; it does not create a placeholder token. Account Settings remains one page with Account Info, Password and Security sections. Switching sections hides inactive content, preserves drafts and keeps the surrounding frame in place. Account Info updates first and last name through `/auth/profile`; email remains read-only. Password changes replace the session from the server response. Security lists actual sessions and supports revocation. The three existing account deep links select the corresponding section of this shared page.
+
+Profile pictures now use a shared `UserAvatar` instead of the bundled static portrait. Account Info provides a camera menu with Upload photo, Choose avatar and Use initials. The avatar picker includes Atlas, Nova, Sage, Luna, Rio and Sol. Uploads use the native photo library, resize to at most 512×512 and persist base64 image data, so temporary picker file paths are not retained. JPG, PNG and WEBP photos up to 5 MB are accepted. The header, Account card and Account Settings identity update together. Initials follow the current saved name; changing an avatar preserves form drafts. Avatar preferences are scoped to the backend, tenant and user and persist on this device. This matches the supplied website's local avatar behavior; the existing backend profile endpoint accepts names, without a photo upload field. Cancelling an upload or failing to save leaves the previous choice intact.
+
+Backend images share `mediaSource` and `BackendImage`: `/api/...` paths are resolved from the server origin before reaching React Native's URL implementation, preventing duplicated `/api/api/` paths. The content mapper reads the server's `images[]` field. Same-origin image requests include the current access token; external image hosts do not receive it. Signed query parameters are preserved. Library, Dashboard, Brand Kit and full-screen previews show a loading indicator and a retry state on failure. A retry checks token expiry for protected images. Local uploads and base64 previews remain supported. Device image decoding and authenticated server image responses still require verification with a working account on the running app.
+
+`src/services/xtensoftEndpoints.js` contains 223 named request definitions from the supplied Postman collection without example credentials. `xtensoftApi.request` expands and encodes path identifiers. This catalog includes endpoints beyond the currently deployed server; inclusion does not mean every endpoint or corresponding UI flow has been verified live.
+
+Dashboard, Calendar, Studio, Review and Account use one persistent bottom-tab navigator with the supplied custom tab bar in that order. A shared WorkspaceFrame owns the header and bottom bar outside the page navigator. Detail pages update the middle content while the header and bottom bar stay mounted, with no full-page slide animation. Every workspace screen shows the same five equal-width tabs, safe-area spacing and normalized icons. Plan a post and Plan this month select Calendar; post approval details select Review; Instagram, Wallet, Library, account settings and Brand Kit select Account. Notifications retain their source tab. Wallet and Library keep their original deep-link paths and remain accessible through Account; the header credit balance also opens Wallet. Visible Back controls and detail-link parent history return to the workspace. Account settings preserve section drafts, and the five main tabs retain their mounted state. Signing out returns to Sign In, which has no bottom bar. Full-screen image previews retain their own Close control.
+
+The native app name, AppRegistry module, Android project and iOS target/scheme are **Xtensoft**, version **1.0.1**. Android application ID and namespace and the iOS bundle ID are **com.technodha.xtensoft**. Kotlin sources live under `android/app/src/main/java/com/technodha/xtensoft/`; iOS sources and project live under `ios/Xtensoft/` and `ios/Xtensoft.xcodeproj/`. Deep links use `xtensoft://`. The npm package name is `xtensoft`. This is a new install identity relative to previous development builds; their local sessions/preferences are not transferred. Rebuild the native app after pulling these changes.
+
+All screens using `SafeAreaScreen` and `AppTextInput` share keyboard avoidance and focused-field scrolling. iOS uses one padding strategy, Android uses the resized viewport, and the focused input is measured against the keyboard and screen bounds. Bottom navigation hides while typing, input refs and form callbacks remain supported, and Next moves between password fields. Device keyboard/visual verification was not run; the device-access request was declined. The guide below describes the reusable foundation.
+
+Reusable React Native **Community CLI** foundation with JavaScript application source (`.js`, including components containing JSX syntax), Android and iOS native projects, Hermes and the New Architecture. Xtensoft registers its sign-in and workspace screens through the screen registry. Root `index.js` registers root `App.js`.
 
 This is the project's single documentation file. Use the contents to jump to setup, code examples, configuration, releases and current validation evidence. The foundation still has open production release checks; see [Validation status](#validation-status).
 
 Source files begin with `created by Lakshit Desai` in the file format's comment syntax. Configuration/branding generators and new client projects preserve it. JSON and binary assets cannot contain comments. Required XML/interpreter/Xcode declarations retain their first position. Native files keep their native formats.
+
+Review Output now opens from Library and Dashboard assets inside the shared workspace frame. It shows the server's product name, generation type, status, revision, timestamp, aspect ratio, image gallery, optional post data and regeneration feedback. Processing and failed outputs can also be reviewed. Regeneration validates feedback and carousel slide selection, displays the actual credit cost, asks for confirmation and submits the deployed `/runs/{run_id}/approval` contract. The page polls processing runs, keeps prior media and feedback after failures and preserves Library filters on Back. Open provides an explicit full-image preview; videos play inline inside the app, including when Open is pressed. Download offers original files and the server's image/video upscaling tiers; paid upscaling requires confirmation and disables automatic mutation retries. Download streams the file into app-private temporary storage with workspace authentication and then opens the native Save file dialog through the existing document picker. Success is shown only after saving; cancelling keeps the download options available, and temporary files are removed after export. Original downloads refresh the run first to renew signed links. Expired bearer sessions retry once with a refreshed token; cross-origin redirects and external hosts never receive workspace credentials. Use for Marketing has been removed. Both Android and iOS include the WorkspaceDownloads native bridge, so rebuild/reinstall the app after this update; a Metro reload alone cannot activate downloads. Existing signed URL parameters are preserved exactly. API behavior is covered by mocks; authenticated live regeneration/upscaling still needs a working account.
+
+Videos and reels in Review Output, Library and Dashboard use the shared `BackendVideo` player with Play/Pause, progress seeking, elapsed time, mute, replay and loading/retry states. Native playback uses pinned `react-native-video` 6.19.3; sources retain signed query parameters and only same-origin requests receive authentication headers. Players load on demand, one plays at a time, and leaving a screen or backgrounding the app pauses playback without automatically resuming it. Playback stays inside its existing card and never launches an external player. Library/Dashboard details remain separately tappable to open Review. The dependency autolinks on Android/iOS and requires a native rebuild; a JavaScript reload alone cannot add it. On macOS run `bundle exec pod install --project-directory=ios` before rebuilding iOS. See the [native player documentation](https://docs.thewidlarzgroup.com/react-native-video/docs/v6/installation/). Device playback and iOS compilation still require their platform checks.
 
 ## Contents
 
@@ -136,7 +216,7 @@ The project root keeps the standard `index.js` entry file, and `App.js` is the m
 
 `index.js → App.js (project root) → AppProviders → bootstrap → RootNavigator` is the startup path. Bootstrap shares a promise to prevent duplicate session restoration. A failed bootstrap presents a retry action. Network subscriptions and AppState subscriptions are installed in effect scopes and removed on unmount.
 
-`src/navigation/screenRegistry.js` is the only screen registration point. It starts empty, so bootstrap finishes on a blank surface. Add your own components there; no Home, Login, Settings, About or showcase UI is bundled as an application screen. Network state remains available without an automatically inserted offline banner.
+`src/navigation/screenRegistry.js` is the screen registration point. This app registers Sign In, five workspace tabs and their detail screens. Add further components there. Network state remains available without an automatically inserted offline banner.
 
 `config/app.config.json → schema → plan → transaction → native files / runtime / theme` is the configuration path. The planner preserves unrelated native configuration. It requires known anchors and rejects changes to tracked files. It generates only the selected public environment into the app bundle.
 
@@ -168,7 +248,7 @@ The project root keeps the standard `index.js` entry file, and `App.js` is the m
 | `__tests__/core`, `__tests__/ui`                                 | Deterministic policy tests and component interactions                |
 | `.maestro`, `.github/workflows`                                  | Device smoke flow and prepared CI jobs                               |
 
-The screens folder starts empty, ready for your components. Related feedback/layout/media primitives share the component module; their exports are listed in the reusable components section. Add `src/features/<feature>/{screens,components,repositories,hooks}` when business modules arrive. Keep business rules out of core.
+The screens folder contains the Xtensoft screens listed above. Related feedback/layout/media primitives share the component module; their exports are listed in the reusable components section. Add `src/features/<feature>/{screens,components,repositories,hooks}` when business modules arrive. Keep business rules out of core.
 
 Forms, pickers, charts, permission helpers, localization, analytics, feature flags, navigation guards, repository factories and utilities are reusable modules for client screens. Import them when a feature needs them; a blank app does not load every module. JWT requests and the configured refresh path are handled in `src/services/runtime.js`; OIDC integrations belong in `src/services/projectAdapters.js`.
 
@@ -190,7 +270,7 @@ The Kotlin namespace and Xcode project target remain stable internal implementat
 
 Create each screen in `src/screens/` as a `.js` file with a descriptive, unique filename (for example `DashboardScreen.js`). Adding screens does not require editing root `index.js` or root `App.js`.
 
-The base starts blank with no demo or login screens. React Navigation native stack and bottom tabs remain installed; `navigation.layout` defaults to `stack`. Headers are hidden by default so your screen owns its layout. No navigator is mounted while the screen registry is empty.
+Xtensoft uses a root native stack and a nested workspace bottom-tab navigator. The registry includes the supplied sign-in and workspace screens. Headers are hidden by default because WorkspaceFrame owns the shared header and footer. An empty registry remains supported by the reusable foundation.
 
 Create your actual `.js` component under `src/screens` (or your feature folder), then register it in **one file**, `src/navigation/screenRegistry.js`:
 
@@ -253,7 +333,7 @@ npm run ios:doctor
 npm run ios
 ```
 
-Open `ios/RNEnterpriseBase.xcworkspace`, not the `.xcodeproj`, after CocoaPods installation. Select your development team and a simulator. Configure `ios/.xcode.env` for Node if necessary. `.xcode.env.local` is ignored.
+Open `ios/Xtensoft.xcworkspace`, not the `.xcodeproj`, after CocoaPods installation. Select your development team and a simulator. Configure `ios/.xcode.env` for Node if necessary. `.xcode.env.local` is ignored.
 
 The generated permission list is read by the Podfile. Reinstall pods whenever permissions, Firebase or native dependencies change. Firebase uses static frameworks only when enabled. Keep Pods and the native SDK privacy manifests under review.
 
@@ -274,7 +354,7 @@ npm run app:rename -- --name "Client App" --android-id com.client.app --ios-id c
 npm run app:version -- --version 1.1.0 --code 2 --build 2
 ```
 
-The internal AppRegistry name stays RNEnterpriseBase; displayName is the user-visible name. Public package/bundle identifiers are synchronized while Kotlin namespace/project target names stay stable. Mark `app.published: true` before your first store release. Once locally tracked as published, identity changes and counter decreases are rejected. This is an accidental-change guard, not tamper-proof security: keep store identities in protected release review as well.
+The internal AppRegistry name stays Xtensoft; displayName is the user-visible name. Public package/bundle identifiers are synchronized while Kotlin namespace/project target names stay stable. Mark `app.published: true` before your first store release. Once locally tracked as published, identity changes and counter decreases are rejected. This is an accidental-change guard, not tamper-proof security: keep store identities in protected release review as well.
 
 Sync generates app.json, runtime config, theme tokens, Android metadata/labels/permissions/links, iOS versions/Info.plist/entitlements, permission Pod settings, Firebase imports and native initialization. Existing unknown native settings are preserved. Changed managed files are backed up to `.config/backups/<id>/snapshot.json`. All changes are restored on a write failure. A local hash manifest detects manual edits; do not delete it to bypass a warning. Reconcile custom native edits with the generator and commit that deliberate change.
 
@@ -284,11 +364,13 @@ npm run config:rollback -- --backup .config/backups/<id> --confirm
 
 Rollback restores files from that snapshot; if the central JSON was edited before sync, restore its intended previous values too. Backups are local, ignored by Git, and may include public client configuration. Sync does not reinstall packages or provision console resources.
 
-For environments change `environment` and the relevant `environments.<name>` URL, timeout and logLevel. Only the selected environment is bundled. HTTPS is enforced except explicitly enabled development HTTP. Production rejects obvious localhost/staging/test hosts; human review must still verify the real production host. All bundled configuration is public. No `.env` secret is safe inside a mobile app.
+Profiles remain an optional way to select `environments.<name>` URL, timeout and logLevel. Only the selected profile is bundled; omitting `environment` selects development. Release builds use that same configuration without requiring a switch to production. Backend URLs may use HTTP or HTTPS in any profile; credentials, query strings, fragments and non-HTTP schemes are rejected. Android permits cleartext traffic and iOS allows arbitrary network loads. HTTP traffic is unencrypted; HTTPS certificate validation remains unchanged. All bundled configuration is public. No `.env` secret is safe inside a mobile app.
+
+The build policy is controlled by `"release": { "requireProductionHttps": false }` in `config/app.config.json`. This app uses false: release builds accept the selected profile and an HTTP backend. Omitting the setting also defaults to false for compatibility. Setting it to true requires the production profile and HTTPS for a configured backend when running release validation; ordinary config sync/debug validation remains available. The setting is validated as a boolean and stays in the build configuration rather than the public runtime bundle.
 
 For permissions add `{ "name": "camera", "reason": "Scan a document selected by the user." }`, run sync, then reinstall iOS pods. Background location requires foreground location. Use system file/photo pickers wherever possible.
 
-For branding set a square 1024px+ PNG path at `branding.logo`, then run `npm run app:branding -- --dry-run` and `npm run app:branding`. Icon assets have local backups. Custom splash artwork is currently explicitly rejected; use the native launch storyboard and Android splash theme under review. The default native launch screen/system splash remains available.
+For branding set a square 1024px+ PNG path at `branding.logo`, then run `npm run app:branding -- --dry-run` and `npm run app:branding`. Optional `branding.adaptiveForeground` accepts an already-padded, transparent 1024px+ PNG; `branding.iconBackground` sets the native background without changing UI theme colors. The command generates launcher, round/adaptive, iOS and logo-based launch-screen assets with local backups. Independently composed custom splash artwork through `branding.splash` remains unsupported.
 
 Universal links require hosted `apple-app-site-association` and `.well-known/assetlinks.json`, correct Apple team IDs and signing fingerprints. JSON flags cannot perform those external actions.
 
@@ -447,7 +529,7 @@ The backend must enforce idempotency. Register handlers before flushing. Operati
 Firebase is disabled by default. No Google configuration or Firebase npm package is needed to build the base. Generated conditional imports keep disabled SDKs out of Metro's dependency graph. Enabling JSON flags never installs packages or provisions a Firebase project.
 
 1. Create/select the client's Firebase project. Register Android using the exact applicationId and iOS using the exact bundleId. Do not reuse another client's files.
-2. Download `google-services.json` to `android/app/`. Download `GoogleService-Info.plist` to `ios/RNEnterpriseBase/`. These files are ignored; use secure CI file injection. Their mobile API identifiers are public, but service-account keys are forbidden in the app.
+2. Download `google-services.json` to `android/app/`. Download `GoogleService-Info.plist` to `ios/Xtensoft/`. These files are ignored; use secure CI file injection. Their mobile API identifiers are public, but service-account keys are forbidden in the app.
 3. Install identical **26.4.0** RN Firebase package versions. At minimum install `@react-native-firebase/app`. Add only selected services: messaging, analytics, crashlytics, remote-config, perf, auth.
 4. Enable `firebase.enabled` and selected feature flags, then run `npm run firebase:validate`, `npm run config:preview`, `npm run config:sync`. Identifiers and project IDs must match both files. The engine wires Android plugins, iOS FirebaseCore startup, the plist resource reference and static framework mode.
 5. On macOS run `bundle exec pod install --project-directory=ios`. Review native capabilities/signing in Xcode. Test actual service calls on devices before release.
@@ -478,9 +560,9 @@ This is a generic foundation, not a healthcare/banking compliance product. Each 
 
 - Tokens use react-native-keychain, never AsyncStorage/Zustand or generated JSON. iOS uses when-unlocked, device-only accessibility. Android uses the library's OS-backed credential facility. Test device lock, reinstall/restore and biometric enrollment behavior on target devices.
 - Preferences, structured documents and the offline queue are **not** encrypted secret stores. Persist only data allowed by your client's data policy. Keychain encryption does not encrypt the whole app database.
-- Production Android cleartext is disabled, release is non-debuggable, backup is disabled, native components have explicit export configuration, and only selected app permissions are generated. Audit the merged manifest too: SDKs may contribute permissions.
-- iOS ATS arbitrary loads are disabled. Local networking is enabled only for the selected development configuration. Usage descriptions are generated only for configured permissions.
-- Production signing requires external environment variables. There is no fallback to the public debug keystore. The debug keystore is development-only. No production key is generated by any tool.
+- Android allows HTTP traffic in all variants. Release remains non-debuggable, backup is disabled, native components have explicit export configuration, and only selected app permissions are generated. Audit the merged manifest too: SDKs may contribute permissions.
+- iOS ATS arbitrary loads are enabled for HTTP support in every profile. Usage descriptions are generated only for configured permissions.
+- Release signing uses private `android/signing.properties` or CI/session variables. There is no fallback to the public debug keystore. Signing properties and private keystores are ignored by Git and excluded when generating another client. No production key is generated or replaced by any tool.
 - Logging retains metadata only in development. Authorization, cookies, tokens, passwords, OTP and arbitrary payloads are excluded. Optional telemetry needs consent and per-project privacy declarations.
 - API paths are restricted to relative paths so a caller cannot trivially send tokens to an arbitrary host. Backends must validate TLS, redirects, tokens and roles. Client role checks cannot replace server authorization.
 - Deep links accept only declared schemes/hosts/routes. Do not send secrets in URLs or notification payloads.
@@ -497,19 +579,19 @@ Sensitive permissions (background location, contacts, media, Bluetooth) require 
 
 ## Android release
 
-Before building: complete project validation, review audit findings, verify production URL/identity/permissions, set `environment: "production"`, increase versionCode/buildNumber, and run config:sync. Protect published identifiers in your review process.
+Before building: validate the selected backend URL, identity and permissions, review audit findings, set the intended versionCode/buildNumber and run config:sync. HTTP and the current profile are accepted for release. Protect published identifiers in your review process.
 
 You must provide an existing upload keystore or explicitly choose to create one outside the template. No script creates/replaces production signing keys.
 
+Local builds read `android/signing.properties` with `MYAPP_UPLOAD_STORE_FILE`, `MYAPP_UPLOAD_STORE_PASSWORD`, `MYAPP_UPLOAD_KEY_ALIAS` and `MYAPP_UPLOAD_KEY_PASSWORD`. An example with placeholder values is in `android/signing.properties.example`; preserve your existing private file. A bare keystore filename resolves from `android/app`, `app/...` resolves from `android`, and absolute paths are supported. The configured `Techhodha.keystore` is the current local key. Passwords are never printed or included in generated public configuration.
+
 ```powershell
-$env:RN_UPLOAD_STORE_FILE='D:\secure\client-upload.jks'
-# Set RN_UPLOAD_STORE_PASSWORD, RN_UPLOAD_KEY_ALIAS, RN_UPLOAD_KEY_PASSWORD
-# through your secret manager/session; do not paste secrets into committed scripts.
+# Your existing android/signing.properties is sufficient for local builds.
 npm run android:aab
 npm run android:release:verify
 ```
 
-Also set RN_UPLOAD_CERT_SHA256 to the expected certificate fingerprint for verification. The release script requires production config; Gradle also refuses release tasks without signing variables. R8 and resource shrinking follow android.shrinkRelease. Default React Native ABI support includes arm64-v8a and x86_64 (64-bit), with 32-bit variants retained by the official template.
+CI may provide `RN_UPLOAD_STORE_FILE`, `RN_UPLOAD_STORE_PASSWORD`, `RN_UPLOAD_KEY_ALIAS` and `RN_UPLOAD_KEY_PASSWORD`; these take precedence over local properties. `MYAPP_UPLOAD_*` variables and `RN_UPLOAD_*` property names are also accepted. Release tasks verify the store, alias, private-key password and certificate validity before packaging. `android:release:verify` checks the bundle signature, rejects unsigned content and compares the signer to the configured keystore. Optional `RN_UPLOAD_CERT_SHA256` adds an independent expected fingerprint; it is not required for local verification. Only a public certificate fingerprint is written to `artifacts/upload-signing.json`. Android upload certificates may be self-signed. R8 and resource shrinking follow android.shrinkRelease. Default ABI coverage is retained.
 
 Expected AAB location: `android/app/build/outputs/bundle/release/app-release.aab`. Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk`. Commands print actual absolute paths, size and SHA-256 only after a file exists; metadata is saved in artifacts. No signed AAB is included unless the validation report says one was built.
 
@@ -525,7 +607,7 @@ Google Play App Signing keeps the distribution app-signing key; your upload key 
 
 Use a Mac with an eligible current Xcode and Apple Developer account. At the time of authoring, consult [Apple's upload requirements](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/) and [submission requirements](https://developer.apple.com/app-store/submitting/) before choosing the CI image. Store policy changes independently of this template.
 
-Set production config, correct bundle ID, version/buildNumber and ios.teamId; run config:sync and CocoaPods installation. Open the workspace, review the target's Signing & Capabilities, choose the correct distribution profile and set the Release APS environment to production if push is enabled. Generated entitlements need matching portal capabilities and profiles.
+Set the selected backend configuration, correct bundle ID, version/buildNumber and ios.teamId; run config:sync and CocoaPods installation. Open the workspace, review the target's Signing & Capabilities, choose the correct distribution profile and set the Release APS environment to production if push is enabled. Generated entitlements need matching portal capabilities and profiles.
 
 ```sh
 npm run project:validate
@@ -533,7 +615,7 @@ npm run ios:doctor
 npm run ios:archive
 ```
 
-Archive path is `artifacts/RNEnterpriseBase.xcarchive`. This is not an exported/signed IPA promise. Export via Xcode Organizer or an audited exportOptions.plist for your team's distribution method. Do not commit certificates/private keys/profiles. Upload through authorized App Store Connect tooling only after deliberate release approval.
+Archive path is `artifacts/Xtensoft.xcarchive`. This is not an exported/signed IPA promise. Export via Xcode Organizer or an audited exportOptions.plist for your team's distribution method. Do not commit certificates/private keys/profiles. Upload through authorized App Store Connect tooling only after deliberate release approval.
 
 Review Info.plist usage descriptions, native PrivacyInfo.xcprivacy, required-reason API declarations, third-party SDK manifests/signatures and data collection before submission. The template retains React Native's privacy manifest; it cannot determine the privacy disclosures for future client features. Test Keychain accessibility, universal links, background/terminated push and accessibility on devices.
 
@@ -582,11 +664,11 @@ See [Apple submission guidance](https://developer.apple.com/app-store/submitting
 
 ## CI/CD and secrets
 
-`validate.yml` prepares JavaScript validation, high-severity npm audit and an Android debug build. `release-android.yml` is manual, uses the protected production environment, builds a signed AAB and checks its certificate. Neither workflow publishes to a store. `ios.yml` is manual and performs an unsigned simulator build on macOS.
+`validate.yml` prepares JavaScript validation, high-severity npm audit and an Android debug build. `release-android.yml` is manual, uses repository secrets, builds a signed AAB and checks its certificate without requiring a GitHub production environment. Neither workflow publishes to a store. `ios.yml` is manual and performs an unsigned simulator build on macOS.
 
-The checked-in environment is development. Before a release run, commit reviewed production configuration, synchronize generated files and update versions. CI runs npm ci; do not edit package-lock.json manually. Generated file consistency is a gate. The current dependency audit may fail the workflow; that failure is intentional and requires remediation/review, not continue-on-error.
+Release builds accept the checked-in profile and HTTP backend. Before a release run, review the selected configuration, synchronize generated files and update versions. CI runs npm ci; do not edit package-lock.json manually. Generated file consistency is a gate. Dependency audit failures still require remediation/review.
 
-GitHub production environment secrets:
+GitHub repository secrets for the optional release workflow:
 
 | Secret                   | Meaning                                                 |
 | ------------------------ | ------------------------------------------------------- |
@@ -676,7 +758,7 @@ Sources: [React Native setup](https://reactnative.dev/docs/set-up-your-environme
 
 **NOT IMPLEMENTED:** gesture DrawerNavigator, separate custom TabBar/CustomBottomNavigation, optional double-back-exit policy, persisted navigation restoration, automatic per-route role/permission policies, a complete native OIDC provider, custom splash-artwork automation, a bundled PDF renderer, disk image-cache policy, animation toolkit, universal encrypted business database, foreground inactivity timer, orientation adapter, Play Integrity/root-risk/pinning implementations, and automated signed iOS export/store publishing. Some are intentional client-specific extensions; they are not represented as complete generic implementations.
 
-Logo branding generates real launcher/adaptive/iOS icon assets and is fixture-tested; a client logo is still required. Native system splash/launch storyboard exists, while custom splash artwork is explicitly rejected by the branding command. Schema/runtime tokens cover supported theme settings; not every widget spacing/style constant is configurable.
+Logo branding generates launcher, round/adaptive, iOS and logo-based native launch-screen assets and is fixture-tested. The Xtensoft logo is bundled; replace the branding sources for a new client. Independently composed custom splash artwork through `branding.splash` remains unsupported. Schema/runtime tokens cover supported theme settings; not every widget spacing/style constant is configurable.
 
 Firebase Messaging exposes reusable handlers and backend hooks for client screens; actual channel/push delivery, retries across process death and authenticated deferred notification navigation still need project-specific/device validation. The duplicate-message cache is bounded in memory, not a durable cross-process inbox. Generic HTTP transport cannot reliably distinguish every native DNS/connectivity failure.
 
@@ -684,44 +766,52 @@ Firebase Messaging exposes reusable handlers and backend hooks for client screen
 
 ## Validation status
 
+Current audit: **2026-10-24**. The executed results and unresolved release/SOP items below apply to this Xtensoft checkout. They do not certify a generated client or Play Console approval.
+
 <!-- validation-status:start -->
 
-Validation baseline: **2026-10-16**, Windows, React Native **0.86.3** / React **19.2.3**, Community CLI **20.2.0**, Node **24.11.0**, JDK **17**, Android SDK **36**, Hermes and the New Architecture.
+Audit date: **2026-10-24**, Windows, React Native **0.86.3**, React **19.2.3**, JDK **17**, Android target/compile SDK **36**. **Not ready for a Play Store production upload.** No signed production AAB has been created.
 
-| Check                                          | Result                                                       | Scope                                                                                                                                                                              |
-| ---------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit and integration tests                     | **82 passed, 10 suites**                                     | API/errors/retries, auth/session races, storage/migrations, offline queue, route/link rules, configuration, generators, components, attribution and application startup/navigation |
-| First-screen workflow                          | **IMPLEMENTED AND VERIFIED in tests**                        | Actual root App, bootstrap, providers and React Navigation open a registered screen, navigate to details and return; native storage/connectivity use test adapters                 |
-| Code quality                                   | **PASSED**                                                   | ESLint, Prettier, valid source imports, unique JavaScript filenames, one Markdown guide and source attribution                                                                     |
-| Central configuration                          | **PASSED**                                                   | Schema, repeated sync, native/runtime values, fixture rename/version/permissions/Firebase cases, drift protection and rollback                                                     |
-| Android native build                           | **PASSED: arm64 debug APK**                                  | Compiled on Windows with Firebase disabled; this does not certify every ABI or a signed release                                                                                    |
-| Android JavaScript bundle                      | **PASSED**                                                   | Production-mode Metro bundle and syntax validation                                                                                                                                 |
-| Source security scan                           | **PASSED in stated scope**                                   | Private-key/service-account patterns and debug-release signing policy; not a complete penetration test                                                                             |
-| Package declarations                           | **PASSED against installed dependencies**                    | Root requirements match the lockfile and installed package versions; source checkout excludes node_modules                                                                         |
-| iOS native build                               | **NOT VERIFIED**                                             | Requires macOS/Xcode; native project/configuration are supplied                                                                                                                    |
-| Physical device/emulator launch                | **NOT VERIFIED**                                             | No live device launch was completed during baseline validation                                                                                                                     |
-| Clean installation in a separate copy          | **NOT VERIFIED**                                             | Successful baseline checks used the existing installation; run npm ci after cloning                                                                                                |
-| Signed production AAB/IPA and store submission | **REQUIRES EXTERNAL CONFIGURATION**                          | Production signing, accounts/provisioning and real-device/store-track validation                                                                                                   |
-| Live backend/Firebase services                 | **REQUIRES EXTERNAL CONFIGURATION**                          | Supply client endpoints, service files, SDKs, APNs and backend contracts; default Firebase/auth are disabled                                                                       |
-| Dependency audit release gate                  | **OPEN: saved audit has 46 findings (28 high, 18 moderate)** | Re-run npm run security:audit and remediate/review before a commercial release; the CI audit gate remains enabled                                                                  |
+| Check                      | Result                            | Evidence / limit                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App identity               | Passed                            | Xtensoft AppRegistry, native startup loaders, Android namespace/application ID, iOS target/scheme/bundle ID, deep links, npm metadata and build scripts agree. Source scans exclude historical Git data, ignored backups/reports and old binaries.                                                                                                                                                                                              |
+| Automated tests            | **193 tests passed in 32 suites** | Full core/UI suite, including auth/session behavior, API contracts with mocks, uploads/planning, filters, review/regeneration, inline playback, account sections, avatars and navigation. This does not prove authenticated live behavior.                                                                                                                                                                                                      |
+| Android native build       | Passed                            | ARM64 development debug APK with package com.technodha.xtensoft. It is not a Play upload artifact.                                                                                                                                                                                                                                                                                                                                              |
+| Configuration              | Passed for development            | Repeated config sync is stable. Release validation accepts the current HTTP profile without a production switch.                                                                                                                                                                                                                                                                                                                                |
+| Permissions                | Corrected                         | iOS has the photo-library usage description for reference/logo/avatar selection. Android does not request broad image/video library permissions.                                                                                                                                                                                                                                                                                                |
+| Native compatibility       | Requires release qualification    | ARM64 PT_LOAD and APK zip alignment checks pass. The app and generated native targets now pass RELRO alignment after the linker correction. Ten SDK libraries still fail the stricter RELRO end-alignment check in this debug artifact. App CMake receives both max-page-size and common-page-size 16384 flags. Inspect reports/native-alignment.json for the latest results, then verify the final release AAB/device APKs and a 16 KB device. |
+| Source security scan       | Passed                            | No credential-pattern or debug-release-signing findings in the limited source scanner. This is not a complete security assessment.                                                                                                                                                                                                                                                                                                              |
+| Dependency advisory lookup | Unverified                        | Online npm audit permission was declined. No dependency vulnerability result is claimed.                                                                                                                                                                                                                                                                                                                                                        |
+| Device/live account QA     | Pending                           | The supplied sample account was rejected. A working account and real-device checks for sign-in/refresh, uploads, generation, review, playback and sign-out are still needed. iOS build/archive needs macOS.                                                                                                                                                                                                                                     |
 
-The base starts blank. All application components use `.js`. Root `index.js` registers root `App.js`; add client screens through `src/navigation/screenRegistry.js`. `SafeAreaScreen` respects the top safe area by default and supports an explicit edges override. Client generation keeps one guide, removes the master's validation claims and excludes local/build caches.
+### Release setup and remaining audit items
 
-This is a reusable development foundation with the [known limitations](#known-limitations) and external release work documented above. It is not a certification of production or store readiness.
+1. **Updated 2026-10-27:** HTTP/HTTPS and any selected profile are accepted for release. There is no production-environment build requirement; omitting the selector defaults to development. The current HTTP server remains configured. Native Android HTTP support is explicit in the generated manifest so the React Native plugin cannot disable it in release; iOS permits arbitrary network loads. HTTP is unencrypted.
+2. **Updated 2026-10-27:** the existing local upload keystore and its private signing properties are configured, and Gradle has verified its passwords, alias and private key. Local builds require no signing environment variables. CI may use RN_UPLOAD_* variables instead; an independent expected certificate fingerprint is optional locally. Build with npm run android:aab and run npm run android:release:verify to compare the AAB signer with the configured key. Never use the debug APK as the store release. Preserve the private upload key for future updates.
+3. Provide and expose an approved **privacy policy** inside the app and in Play Console, with company contact, actual photo/account data handling, AI processors and retention/deletion practices. Complete Data safety accurately. The policy URL/support contact have not been supplied. [Google Play User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311).
+4. Add functioning **in-app reporting for offensive AI-generated output**, backed by an actual submission/moderation service. The current Review UI has no reporting flow and the saved deployed OpenAPI does not expose a reporting endpoint. An external email/browser handoff alone does not meet this requirement. [Google Play AI-generated content policy](https://support.google.com/googleplay/android-developer/answer/13985936).
+5. Resolve remaining **native RELRO compatibility concerns** in upstream/prebuilt libraries using verified compatible SDK binaries or verified rebuilds. Validate the final release artifact; debug alignment results are insufficient. [Android native page-size guidance](https://developer.android.com/guide/practices/page-sizes).
+6. Complete authenticated device QA and Play Console setup: reviewer access, screenshots/store copy, content rating/target audience, developer verification and testing-track requirements for the actual account. Target SDK 36 is already configured. [Current target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878).
 
-Local logs, checksums, APKs/bundles and configuration backups are generated output, ignored by Git and removed during repository cleanup. Historical results are recorded in this table; binary artifacts and local evidence files are not part of the source repository. Reproduce and record verification for each client:
+The app currently offers sign-in to provisioned workspaces and has no self-registration screen. Confirm whether any app-linked flow permits account creation: if it does, provide working in-app and external account deletion paths. The Postman collection lists privacy routes, but these are absent from the saved deployed OpenAPI; they have not been presented as working UI. [Account deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111).
 
-```sh
-npm ci
-npm run config:sync
-npm run project:validate
-npm run security:scan
-npm run security:audit
-npm run bundle:android
-npm run android:apk -- --architectures arm64-v8a
-```
+Recharge currently asks users to contact their Provider Admin, with no in-app purchase integration. Confirm the distribution/payment model with the Play policy for the actual enterprise/consumption-only use case before adding or advertising paid credits; a future in-app purchase flow needs its own billing implementation and verification.
 
-The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk` and needs Metro for application JavaScript. Start `npm start` and `npm run android` with an authorized device/emulator to test your screen. The optional Maestro flow and hosted CI workflows remain unexecuted in the local validation session. iOS builds require a Mac. Never mark an unexecuted check as passed.
+### Company SOP naming review
+
+Reviewed all five pages of the supplied Naming Convention Guidelines, Company Standard v1.0. **Not fully compliant.** The root README, semantic version, PascalCase component identifiers, mostly camelCase function/variable names, meaningful asset names, ESLint and Prettier are present. The automated audit checks **151 owned JavaScript/JSX files** and records locations in reports/naming-audit.json:
+
+| Naming item                     | Findings | Example / action                                                                                                                                                              |
+| ------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Utilities/config/test filenames | 73       | CamelCase filenames such as keyboardLayout.js differ from kebab-case utility examples. Normalize paths and imports together.                                                  |
+| Component file extension/style  | 41       | PascalCase .js component files differ from the SOP's UserCard.jsx example. Decide one company convention or record an approved exception; none is assumed here.               |
+| Directory casing                | 4        | designSystem, crashReporting, productStudio and signIn use camelCase directories.                                                                                             |
+| Ambiguous bindings              | 257      | Short aliases and generic bindings such as c, f, cfg and data need descriptive internal names. Industry-standard identifiers and common loop counters are handled separately. |
+| Module constant candidates      | 54       | Review immutable configuration/literal bindings for UPPER_SNAKE_CASE; const alone does not mean every binding is a semantic constant.                                         |
+
+Run **npm run naming:audit** to refresh the detailed report. **npm run naming:check** exits nonzero while deviations remain; it is not a false compliance badge. It does not automatically rename business identifiers or API properties. Snake-case query/body keys such as page_size and slide_numbers are required by the existing backend contract and require a coordinated backend migration to satisfy the SOP's query naming convention. Backend databases/Python/Java/C# service source are outside this repository and were not audited.
+
+Fixes included in this review: native identity migration, matching package version, iOS photo disclosure, stable plist generation after permission changes, removal of an iOS scheme reference to a nonexistent test target, truthful account build/auth labels and app-native linker flags. Ignored migration snapshots preserve pre-rename source/state for recovery. No signing key was invented, no live account was mutated and no app was uploaded.
 
 <!-- validation-status:end -->
 
@@ -758,32 +848,56 @@ android/app/src/main/
 android/app/src/main/AndroidManifest.xml
 android/app/src/main/java/
 android/app/src/main/java/com/
-android/app/src/main/java/com/rnenterprisebase/
-android/app/src/main/java/com/rnenterprisebase/MainActivity.kt
-android/app/src/main/java/com/rnenterprisebase/MainApplication.kt
+android/app/src/main/java/com/technodha/
+android/app/src/main/java/com/technodha/xtensoft/
+android/app/src/main/java/com/technodha/xtensoft/MainActivity.kt
+android/app/src/main/java/com/technodha/xtensoft/MainApplication.kt
 android/app/src/main/res/
 android/app/src/main/res/drawable/
+android/app/src/main/res/drawable/app_splash_background.xml
 android/app/src/main/res/drawable/rn_edit_text_material.xml
+android/app/src/main/res/drawable-hdpi/
+android/app/src/main/res/drawable-hdpi/app_brand_logo.png
+android/app/src/main/res/drawable-mdpi/
+android/app/src/main/res/drawable-mdpi/app_brand_logo.png
+android/app/src/main/res/drawable-xhdpi/
+android/app/src/main/res/drawable-xhdpi/app_brand_logo.png
+android/app/src/main/res/drawable-xxhdpi/
+android/app/src/main/res/drawable-xxhdpi/app_brand_logo.png
+android/app/src/main/res/drawable-xxxhdpi/
+android/app/src/main/res/drawable-xxxhdpi/app_brand_logo.png
+android/app/src/main/res/mipmap-anydpi-v26/
+android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 android/app/src/main/res/mipmap-hdpi/
 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
 android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
 android/app/src/main/res/mipmap-mdpi/
 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
 android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
 android/app/src/main/res/mipmap-xhdpi/
 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png
 android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
 android/app/src/main/res/mipmap-xxhdpi/
 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png
 android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
 android/app/src/main/res/mipmap-xxxhdpi/
 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
 android/app/src/main/res/values/
+android/app/src/main/res/values/branding.xml
 android/app/src/main/res/values/strings.xml
 android/app/src/main/res/values/styles.xml
+android/app/src/main/res/values-v31/
+android/app/src/main/res/values-v31/branding_styles.xml
 android/app/src/main/res/xml/
 android/app/src/main/res/xml/data_extraction_rules.xml
+android/app/Techhodha.keystore
 android/build.gradle
 android/enterprise.generated.gradle
 android/gradle/
@@ -794,6 +908,7 @@ android/gradle.properties
 android/gradlew
 android/gradlew.bat
 android/settings.gradle
+android/signing.properties.example
 App.js
 app.json
 babel.config.js
@@ -807,21 +922,44 @@ ios/
 ios/.xcode.env
 ios/enterprise.generated.json
 ios/Podfile
-ios/RNEnterpriseBase/
-ios/RNEnterpriseBase/AppDelegate.swift
-ios/RNEnterpriseBase/Enterprise.entitlements
-ios/RNEnterpriseBase/Images.xcassets/
-ios/RNEnterpriseBase/Images.xcassets/AppIcon.appiconset/
-ios/RNEnterpriseBase/Images.xcassets/AppIcon.appiconset/Contents.json
-ios/RNEnterpriseBase/Images.xcassets/Contents.json
-ios/RNEnterpriseBase/Info.plist
-ios/RNEnterpriseBase/LaunchScreen.storyboard
-ios/RNEnterpriseBase/PrivacyInfo.xcprivacy
-ios/RNEnterpriseBase.xcodeproj/
-ios/RNEnterpriseBase.xcodeproj/project.pbxproj
-ios/RNEnterpriseBase.xcodeproj/xcshareddata/
-ios/RNEnterpriseBase.xcodeproj/xcshareddata/xcschemes/
-ios/RNEnterpriseBase.xcodeproj/xcshareddata/xcschemes/RNEnterpriseBase.xcscheme
+ios/Xtensoft/
+ios/Xtensoft/AppDelegate.swift
+ios/Xtensoft/Enterprise.entitlements
+ios/Xtensoft/Images.xcassets/
+ios/Xtensoft/Images.xcassets/AppBrandLogo.imageset/
+ios/Xtensoft/Images.xcassets/AppBrandLogo.imageset/app-brand-logo-1x.png
+ios/Xtensoft/Images.xcassets/AppBrandLogo.imageset/app-brand-logo-2x.png
+ios/Xtensoft/Images.xcassets/AppBrandLogo.imageset/app-brand-logo-3x.png
+ios/Xtensoft/Images.xcassets/AppBrandLogo.imageset/Contents.json
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-ios-marketing-1024pt-1x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-ipad-20pt-1x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-ipad-20pt-2x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-ipad-29pt-1x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-ipad-29pt-2x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-ipad-40pt-1x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-ipad-40pt-2x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-ipad-76pt-1x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-ipad-76pt-2x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-ipad-83.5pt-2x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-iphone-20pt-2x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-iphone-20pt-3x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-iphone-29pt-2x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-iphone-29pt-3x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-iphone-40pt-2x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-iphone-40pt-3x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-iphone-60pt-2x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/app-icon-iphone-60pt-3x.png
+ios/Xtensoft/Images.xcassets/AppIcon.appiconset/Contents.json
+ios/Xtensoft/Images.xcassets/Contents.json
+ios/Xtensoft/Info.plist
+ios/Xtensoft/LaunchScreen.storyboard
+ios/Xtensoft/PrivacyInfo.xcprivacy
+ios/Xtensoft.xcodeproj/
+ios/Xtensoft.xcodeproj/project.pbxproj
+ios/Xtensoft.xcodeproj/xcshareddata/
+ios/Xtensoft.xcodeproj/xcshareddata/xcschemes/
+ios/Xtensoft.xcodeproj/xcshareddata/xcschemes/Xtensoft.xcscheme
 jest.config.js
 metro.config.js
 package-lock.json
@@ -830,8 +968,10 @@ README.md
 scripts/
 scripts/android/
 scripts/android/measure-startup.js
+scripts/android/verify-signature.js
 scripts/branding/
 scripts/branding/generateBranding.js
+scripts/branding/generateSplashAssets.js
 scripts/cli.js
 scripts/config/
 scripts/config/schema.js
@@ -843,20 +983,134 @@ scripts/project/
 scripts/project/new.js
 scripts/validation/
 scripts/validation/inventory.js
+scripts/validation/naming-audit.js
 scripts/validation/security.js
 src/
 src/app/
 src/app/AppBootstrap.js
 src/app/AppLifecycle.js
 src/app/AppProviders.js
+src/assets/
+src/assets/branding/
+src/assets/branding/xtensoft-adaptive-foreground.png
+src/assets/branding/xtensoft-app-icon.png
+src/assets/branding/xtensoft-logo.png
+src/assets/branding/xtensoft-play-store-icon.png
+src/assets/fonts/
+src/assets/fonts/Inter-OFL.txt
+src/assets/fonts/InterVariable.ttf
+src/assets/fonts/OFL.txt
+src/assets/fonts/PlusJakartaSans-Bold.ttf
+src/assets/fonts/PlusJakartaSans-Regular.ttf
+src/assets/fonts/PlusJakartaSans-SemiBold.ttf
+src/assets/icons/
+src/assets/icons/account-brand-kit.svg
+src/assets/icons/account-credit-pass.svg
+src/assets/icons/account-gpu-priority.svg
+src/assets/icons/account-profile-security.svg
+src/assets/icons/account-session-security.svg
+src/assets/icons/account-sign-out.svg
+src/assets/icons/account-studio-version.svg
+src/assets/icons/asset-delete.svg
+src/assets/icons/asset-view.svg
+src/assets/icons/brand-kit-chevron-down.svg
+src/assets/icons/brand-kit-logo.svg
+src/assets/icons/brand-kit-reset-preview.svg
+src/assets/icons/brand-kit-save.svg
+src/assets/icons/brand-kit-upload.svg
+src/assets/icons/brand-kit-watermark.svg
+src/assets/icons/checkmark.svg
+src/assets/icons/chevron-right.svg
+src/assets/icons/credits-balance.svg
+src/assets/icons/header-credits.svg
+src/assets/icons/header-notifications.svg
+src/assets/icons/library-calendar.svg
+src/assets/icons/library-chevron-down.svg
+src/assets/icons/library-completed-dot.svg
+src/assets/icons/library-grid-view.svg
+src/assets/icons/library-image-type.svg
+src/assets/icons/library-list-view.svg
+src/assets/icons/library-new-generation.svg
+src/assets/icons/library-search.svg
+src/assets/icons/metrics-credits-used.svg
+src/assets/icons/metrics-generations.svg
+src/assets/icons/metrics-in-progress.svg
+src/assets/icons/nav-account-active.svg
+src/assets/icons/nav-account.svg
+src/assets/icons/nav-dashboard-active.svg
+src/assets/icons/nav-dashboard.svg
+src/assets/icons/nav-library-active.svg
+src/assets/icons/nav-library.svg
+src/assets/icons/nav-studio-active.svg
+src/assets/icons/nav-studio.svg
+src/assets/icons/nav-wallet-active.svg
+src/assets/icons/nav-wallet.svg
+src/assets/icons/notification-sign-in-muted.svg
+src/assets/icons/notification-sign-in-primary.svg
+src/assets/icons/password-lock.svg
+src/assets/icons/session-sign-out.svg
+src/assets/icons/settings-password-active.svg
+src/assets/icons/settings-password.svg
+src/assets/icons/settings-profile.svg
+src/assets/icons/settings-sessions-active.svg
+src/assets/icons/settings-sessions.svg
+src/assets/icons/sign-in-email.svg
+src/assets/icons/sign-in-password.svg
+src/assets/icons/slider-thumb.svg
+src/assets/icons/status-wifi.svg
+src/assets/icons/studio-check.svg
+src/assets/icons/studio-chevron.svg
+src/assets/icons/studio-generate-plus.svg
+src/assets/icons/studio-image.svg
+src/assets/icons/studio-summary-chevron.svg
+src/assets/icons/studio-upload.svg
+src/assets/icons/studio-video.svg
+src/assets/icons/usage-breakdown.svg
+src/assets/icons/usage-chart-point.svg
+src/assets/icons/wallet-add.svg
+src/assets/icons/wallet-bolt.svg
+src/assets/illustrations/
+src/assets/illustrations/sign-in-orbit-rings.svg
+src/assets/images/
+src/assets/images/brand-kit-preview-photo.jpg
+src/assets/images/dashboard-silk-slip-dress.jpg
+src/assets/images/library-boy-kurta-white-salwar.jpg
+src/assets/images/library-girl-ethnic-wear.jpg
+src/assets/images/library-girl-frock-01.jpg
+src/assets/images/library-girl-frock-02.jpg
+src/assets/images/library-girl-midi.jpg
+src/assets/images/library-girl-party-midi.jpg
+src/assets/images/library-girl-western-wear.jpg
+src/assets/images/library-women-kurti.jpg
+src/assets/signIn/
+src/assets/workspace/
 src/components/
 src/components/charts/
 src/components/charts/BarChart.js
 src/components/common/
 src/components/common/CommonComponents.js
+src/components/common/KeyboardScreenContext.js
 src/components/forms/
 src/components/forms/Form.js
 src/components/forms/NativePickers.js
+src/components/signIn/
+src/components/signIn/OrbitingDots.js
+src/components/workspace/
+src/components/workspace/AccountSettingsLayout.js
+src/components/workspace/BackendImage.js
+src/components/workspace/BackendVideo.js
+src/components/workspace/DesignSlider.js
+src/components/workspace/inlineVideoPlayback.js
+src/components/workspace/LibraryDateRangePicker.js
+src/components/workspace/StudioFormComponents.js
+src/components/workspace/UserAvatar.js
+src/components/workspace/WorkspaceAlertHost.js
+src/components/workspace/workspaceAlerts.js
+src/components/workspace/WorkspaceComponents.js
+src/components/workspace/WorkspaceDropdown.js
+src/components/workspace/WorkspaceFrame.js
+src/components/workspace/WorkspaceFrameContext.js
+src/components/workspace/WorkspaceRequestState.js
 src/config/
 src/config/firebase.selected.js
 src/config/runtimeConfig.js
@@ -898,7 +1152,29 @@ src/core/storage/nativeStorage.js
 src/designSystem/
 src/designSystem/ThemeProvider.js
 src/designSystem/tokens/
+src/designSystem/tokens/signInTokens.js
 src/designSystem/tokens/themeTokens.js
+src/designSystem/tokens/workspaceTokens.js
+src/designSystem/workspaceAssets.js
+src/features/
+src/features/account/
+src/features/account/AccountInformationPanel.js
+src/features/account/avatarModel.js
+src/features/account/createAvatarPreferences.js
+src/features/account/PasswordPanel.js
+src/features/account/ProfileAvatarEditor.js
+src/features/account/SecurityPanel.js
+src/features/account/workspaceAvatar.js
+src/features/account/workspaceProfile.js
+src/features/auth/
+src/features/auth/demoLogin.js
+src/features/library/
+src/features/library/libraryModel.js
+src/features/productStudio/
+src/features/productStudio/studioModel.js
+src/features/productStudio/videoPlan.js
+src/features/review/
+src/features/review/reviewModel.js
 src/hooks/
 src/hooks/useUnsavedChanges.js
 src/navigation/
@@ -906,32 +1182,80 @@ src/navigation/navigationService.js
 src/navigation/RootNavigator.js
 src/navigation/routes.js
 src/navigation/screenRegistry.js
+src/navigation/workspaceNavigation.js
+src/navigation/WorkspaceNavigator.js
+src/navigation/workspaceRoutes.js
 src/repositories/
 src/repositories/createRepository.js
 src/screens/
 src/screens/.gitkeep
+src/screens/AccountScreen.js
+src/screens/AccountSettingsScreen.js
+src/screens/BrandKitConfigurationScreen.js
+src/screens/ContentLibraryScreen.js
+src/screens/DashboardScreen.js
+src/screens/NotificationScreen.js
+src/screens/ProductStudioScreen.js
+src/screens/ProfileSecurityPasswordScreen.js
+src/screens/ProfileSecurityProfileScreen.js
+src/screens/ProfileSecuritySessionsScreen.js
+src/screens/ReviewOutputScreen.js
+src/screens/SignInScreen.js
+src/screens/WalletScreen.js
 src/services/
 src/services/projectAdapters.js
+src/services/reviewMedia.js
 src/services/runtime.js
+src/services/useXtensoftQuery.js
+src/services/xtensoftApi.js
+src/services/xtensoftAuth.js
+src/services/xtensoftEndpoints.js
+src/services/xtensoftModels.js
 src/store/
 src/store/stores.js
 src/utils/
 src/utils/commonUtils.js
+src/utils/keyboardLayout.js
 src/utils/native.js
 __tests__/
 __tests__/core/
 __tests__/core/api.test.js
+__tests__/core/appRegistration.test.js
+__tests__/core/assetCatalog.test.js
 __tests__/core/attribution.test.js
+__tests__/core/avatarPreferences.test.js
 __tests__/core/config.test.js
+__tests__/core/demoLogin.test.js
 __tests__/core/generatorBranding.test.js
+__tests__/core/keyboardLayout.test.js
+__tests__/core/libraryFilters.test.js
+__tests__/core/namingAudit.test.js
+__tests__/core/release-signing.test.js
+__tests__/core/reviewModel.test.js
 __tests__/core/routes.test.js
 __tests__/core/session.test.js
 __tests__/core/storageQueue.test.js
+__tests__/core/studioModel.test.js
+__tests__/core/workspaceNavigation.test.js
+__tests__/core/xtensoftApi.test.js
 __tests__/setup.js
 __tests__/ui/
 __tests__/ui/applicationFlow.test.js
+__tests__/ui/backendImage.test.js
+__tests__/ui/backendVideo.test.js
 __tests__/ui/components.test.js
+__tests__/ui/helpers/
+__tests__/ui/helpers/dropdown.js
+__tests__/ui/keyboardScreen.test.js
+__tests__/ui/libraryFilters.test.js
+__tests__/ui/profileAvatar.test.js
+__tests__/ui/reviewOutput.test.js
 __tests__/ui/rootNavigator.test.js
+__tests__/ui/signIn.test.js
+__tests__/ui/studioWallet.test.js
+__tests__/ui/workspaceAlerts.test.js
+__tests__/ui/workspaceScreens.test.js
+__tests__/ui/xtensoftIntegration.test.js
 ```
 
 <!-- project-file-tree:end -->

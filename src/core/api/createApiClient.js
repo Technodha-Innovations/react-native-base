@@ -71,6 +71,7 @@ function createApiClient({
           timeout: options.timeout || timeout,
           signal: options.signal,
           responseType: options.responseType || 'json',
+          withCredentials: options.withCredentials,
           onUploadProgress: options.onUploadProgress,
           onDownloadProgress: options.onDownloadProgress,
           headers: {
@@ -157,7 +158,7 @@ function createApiClient({
     post: (u, b, o) => request('post', u, b, o),
     put: (u, b, o) => request('put', u, b, o),
     patch: (u, b, o) => request('patch', u, b, o),
-    delete: (u, o) => request('delete', u, undefined, o),
+    delete: (u, o) => request('delete', u, o?.data, o),
     upload: (u, form, o) => request('post', u, form, o),
     download: (u, o) =>
       request('get', u, undefined, { ...o, responseType: 'blob' }),

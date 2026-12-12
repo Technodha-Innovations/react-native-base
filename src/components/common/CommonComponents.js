@@ -1,5 +1,13 @@
 // created by Lakshit Desai
-import React, { useState, useEffect, useRef } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useContext,
+  useCallback,
+  useMemo,
+  useImperativeHandle,
+} from 'react';
 import {
   View,
   Text,
@@ -13,14 +21,18 @@ import {
   FlatList,
   StyleSheet,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
   RefreshControl,
-  Alert as NativeAlert,
   Share,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useTheme } from '../../designSystem/ThemeProvider';
+import { KeyboardScreenContext } from './KeyboardScreenContext';
+import LineIcon from './LineIcon';
+import { keyboardScrollOffset } from '../../utils/keyboardLayout';
+import { workspaceAlert } from '../workspace/workspaceAlerts';
 
 export function AppText({
   variant = 'body',
@@ -71,34 +83,163 @@ export function AppContainer({ style, ...props }) {
   return <View {...props} style={[styles.container, style]} />;
 }
 export function SafeAreaScreen({
+  screenRef,
   children,
   scroll = true,
   style,
   edges = ['top', 'left', 'right', 'bottom'],
+  header,
+  footer,
+  keyboardVerticalOffset = 0,
+  contentContainerStyle,
+  onScroll,
+  onLayout,
+  onContentSizeChange,
   ...props
 }) {
   const t = useTheme();
+  const scrollRef = useRef(null);
+  const focusedInput = useRef(null);
+  const scrollOffset = useRef(0);
+  const keyboardTop = useRef(Infinity);
+  const frame = useRef(null);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const errorNodes = useRef(new Set());
+  // Scrolls so the highest field with an error sits near the top.
+  const revealFirstError = useCallback(() => {
+    const scroller = scrollRef.current;
+    const viewport = scroller?.getNativeScrollRef?.();
+    const nodes = [...errorNodes.current]
+      .map(holder => holder.current)
+      .filter(node => node?.measureInWindow);
+    if (!viewport?.measureInWindow || !nodes.length) return;
+    const measure = node =>
+      new Promise(resolve =>
+        node.measureInWindow((_x, y, _width, height) =>
+          resolve(height > 0 ? y : Infinity),
+        ),
+      );
+    viewport.measureInWindow((_x, viewportY) => {
+      Promise.all(nodes.map(measure)).then(positions => {
+        const top = Math.min(...positions);
+        if (!Number.isFinite(top)) return;
+        scroller.scrollTo({
+          y: Math.max(0, scrollOffset.current + top - viewportY - 24),
+          animated: true,
+        });
+      });
+    });
+  }, []);
+  useImperativeHandle(screenRef, () => ({ revealFirstError }), [
+    revealFirstError,
+  ]);
+  const revealFocusedInput = useCallback(() => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      const input = focusedInput.current;
+      const scroller = scrollRef.current;
+      const viewport = scroller?.getNativeScrollRef?.();
+      if (!input?.measureInWindow || !viewport?.measureInWindow) return;
+      viewport.measureInWindow((_x, viewportY, _width, viewportHeight) => {
+        input.measureInWindow((_inputX, inputY, _inputWidth, inputHeight) => {
+          if (focusedInput.current !== input || viewportHeight <= 0) return;
+          const next = keyboardScrollOffset({
+            inputY,
+            inputHeight,
+            viewportY,
+            viewportHeight,
+            keyboardTop: keyboardTop.current,
+            scrollOffset: scrollOffset.current,
+          });
+          if (Math.abs(next - scrollOffset.current) > 1)
+            scroller.scrollTo({ y: next, animated: true });
+        });
+      });
+    });
+  }, []);
+  const keyboardContext = useMemo(
+    () => ({
+      focus(input) {
+        focusedInput.current = input;
+        revealFocusedInput();
+      },
+      blur(input) {
+        if (focusedInput.current === input) focusedInput.current = null;
+      },
+      registerError(holder) {
+        errorNodes.current.add(holder);
+        return () => errorNodes.current.delete(holder);
+      },
+    }),
+    [revealFocusedInput],
+  );
+  useEffect(() => {
+    function show(event) {
+      keyboardTop.current = event.endCoordinates.screenY;
+      setKeyboardVisible(true);
+      revealFocusedInput();
+    }
+    const subscriptions = [
+      Keyboard.addListener('keyboardDidShow', show),
+      Keyboard.addListener('keyboardDidHide', () => {
+        keyboardTop.current = Infinity;
+        setKeyboardVisible(false);
+      }),
+    ];
+    if (Platform.OS === 'ios')
+      subscriptions.push(Keyboard.addListener('keyboardWillChangeFrame', show));
+    return () => {
+      subscriptions.forEach(subscription => subscription.remove());
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+    };
+  }, [revealFocusedInput]);
   return (
     <SafeAreaView
       style={[styles.fill, { backgroundColor: t.background }, style]}
       edges={edges}
     >
-      <KeyboardAvoidingView
-        style={styles.fill}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        {scroll ? (
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.screen}
-            {...props}
-          >
-            {children}
-          </ScrollView>
-        ) : (
-          children
-        )}
-      </KeyboardAvoidingView>
+      <KeyboardScreenContext.Provider value={keyboardContext}>
+        <KeyboardAvoidingView
+          style={styles.fill}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={keyboardVerticalOffset}
+        >
+          {header}
+          {scroll ? (
+            <ScrollView
+              {...props}
+              ref={scrollRef}
+              style={styles.fill}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode={
+                Platform.OS === 'ios' ? 'interactive' : 'on-drag'
+              }
+              automaticallyAdjustKeyboardInsets={false}
+              contentContainerStyle={[styles.screen, contentContainerStyle]}
+              scrollEventThrottle={16}
+              onScroll={event => {
+                scrollOffset.current = event.nativeEvent.contentOffset.y;
+                onScroll?.(event);
+              }}
+              onLayout={event => {
+                onLayout?.(event);
+                revealFocusedInput();
+              }}
+              onContentSizeChange={(width, height) => {
+                onContentSizeChange?.(width, height);
+                revealFocusedInput();
+              }}
+            >
+              {children}
+              {keyboardVisible ? <View style={{ height: 24 }} /> : null}
+            </ScrollView>
+          ) : (
+            children
+          )}
+          {!keyboardVisible && footer}
+        </KeyboardAvoidingView>
+      </KeyboardScreenContext.Provider>
     </SafeAreaView>
   );
 }
@@ -111,6 +252,9 @@ export function AppButton({
   loading = false,
   disabled = false,
   style,
+  textStyle,
+  icon,
+  iconPosition = 'left',
   ...props
 }) {
   const t = useTheme();
@@ -145,47 +289,80 @@ export function AppButton({
           color={variant === 'primary' ? '#FFFFFF' : t.primary}
         />
       ) : (
-        <AppText
-          color={
-            ['primary', 'secondary'].includes(variant) ? '#FFFFFF' : t.primary
-          }
-          style={styles.bold}
-        >
-          {title || children}
-        </AppText>
+        <>
+          {iconPosition === 'right' ? null : icon}
+          <AppText
+            color={
+              ['primary', 'secondary'].includes(variant) ? '#FFFFFF' : t.primary
+            }
+            style={[styles.bold, textStyle]}
+          >
+            {title || children}
+          </AppText>
+          {iconPosition === 'right' ? icon : null}
+        </>
       )}
     </Pressable>
   );
 }
+// Placeholders are hints, never values: always a light grey that reads as
+// empty next to entered text.
+export const placeholderColor = '#9AA3B5';
 export function AppTextInput({
   label,
+  trailing,
   error,
   style,
   containerStyle,
+  ref: forwardedRef,
+  onFocus,
+  onBlur,
   ...props
 }) {
   const t = useTheme();
+  const nativeRef = useRef(null);
+  const keyboardScreen = useContext(KeyboardScreenContext);
+  useImperativeHandle(forwardedRef, () => nativeRef.current);
+  const input = (
+    <TextInput
+      accessibilityLabel={label}
+      accessibilityHint={error}
+      placeholderTextColor={placeholderColor}
+      {...props}
+      ref={nativeRef}
+      onFocus={event => {
+        keyboardScreen?.focus(nativeRef.current);
+        onFocus?.(event);
+      }}
+      onBlur={event => {
+        keyboardScreen?.blur(nativeRef.current);
+        onBlur?.(event);
+      }}
+      style={[
+        styles.input,
+        {
+          color: t.text,
+          borderColor: error ? t.status.error : t.border,
+          backgroundColor: t.surface,
+          borderRadius: t.radius,
+          minHeight: t.controlHeight,
+          fontSize: t.fontSizes.body,
+        },
+        style,
+      ]}
+    />
+  );
   return (
     <View style={[styles.field, containerStyle]}>
       {label ? <AppText style={styles.bold}>{label}</AppText> : null}
-      <TextInput
-        accessibilityLabel={label}
-        accessibilityHint={error}
-        placeholderTextColor={t.muted}
-        {...props}
-        style={[
-          styles.input,
-          {
-            color: t.text,
-            borderColor: error ? t.status.error : t.border,
-            backgroundColor: t.surface,
-            borderRadius: t.radius,
-            minHeight: t.controlHeight,
-            fontSize: t.fontSizes.body,
-          },
-          style,
-        ]}
-      />
+      {trailing ? (
+        <View>
+          {input}
+          {trailing}
+        </View>
+      ) : (
+        input
+      )}
       {error ? (
         <AppText
           accessibilityRole="alert"
@@ -201,19 +378,28 @@ export function AppTextInput({
 export function PasswordInput(props) {
   const [visible, setVisible] = useState(false);
   return (
-    <View>
-      <AppTextInput
-        autoCapitalize="none"
-        autoCorrect={false}
-        {...props}
-        secureTextEntry={!visible}
-      />
-      <AppButton
-        variant="text"
-        title={visible ? 'Hide password' : 'Show password'}
-        onPress={() => setVisible(v => !v)}
-      />
-    </View>
+    <AppTextInput
+      autoCapitalize="none"
+      autoCorrect={false}
+      {...props}
+      style={[{ paddingRight: 48 }, props.style]}
+      secureTextEntry={!visible}
+      trailing={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={visible ? 'Hide password' : 'Show password'}
+          onPress={() => setVisible(v => !v)}
+          hitSlop={6}
+          style={styles.passwordEye}
+        >
+          <LineIcon
+            name={visible ? 'eye-off' : 'eye'}
+            size={20}
+            color="#697386"
+          />
+        </Pressable>
+      }
+    />
   );
 }
 export const EmailInput = props => (
@@ -247,6 +433,7 @@ export function OTPInput({ length = 6, onChangeText, value = '', ...props }) {
   return (
     <AppTextInput
       label="Verification code"
+      placeholder={`${length}-digit code`}
       keyboardType="number-pad"
       textContentType="oneTimeCode"
       autoComplete="one-time-code"
@@ -278,7 +465,7 @@ export function Checkbox({ label, value, onValueChange, disabled = false }) {
           },
         ]}
       >
-        {value ? <Text style={styles.white}>✓</Text> : null}
+        {value ? <AppIcon name="check" size={12} color="#FFFFFF" /> : null}
       </View>
       <AppText>{label}</AppText>
     </Pressable>
@@ -617,7 +804,7 @@ export function ActionSheet({ actions = [], ...props }) {
     </BottomSheet>
   );
 }
-export const Alert = NativeAlert;
+export const Alert = workspaceAlert;
 export function Toast({ message, onDismiss, duration = 4000 }) {
   const close = useRef(onDismiss);
   close.current = onDismiss;
@@ -886,6 +1073,8 @@ const styles = StyleSheet.create({
   container: { width: '100%', maxWidth: 720, alignSelf: 'center', padding: 16 },
   screen: { padding: 20, gap: 16, flexGrow: 1 },
   button: {
+    flexDirection: 'row',
+    gap: 8,
     minHeight: 48,
     paddingHorizontal: 18,
     paddingVertical: 12,
@@ -902,6 +1091,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   textArea: { minHeight: 120 },
+  passwordEye: {
+    position: 'absolute',
+    right: 2,
+    top: 0,
+    bottom: 0,
+    width: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

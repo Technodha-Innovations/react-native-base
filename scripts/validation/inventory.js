@@ -4,6 +4,8 @@ const path = require('node:path');
 const { ROOT } = require('../config/sync');
 const { replaceDocumentationSection } = require('../lib/documentation');
 const skip = new Set([
+  'signing.properties',
+  'keystore.properties',
   'node_modules',
   '.git',
   '.config',

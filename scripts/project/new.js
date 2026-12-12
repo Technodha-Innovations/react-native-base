@@ -20,6 +20,8 @@ const skipped = new Set([
   'generated-projects',
 ]);
 const excluded = new Set([
+  'signing.properties',
+  'keystore.properties',
   'google-services.json',
   'GoogleService-Info.plist',
   'local.properties',

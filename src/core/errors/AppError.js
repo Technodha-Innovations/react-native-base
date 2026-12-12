@@ -12,6 +12,7 @@ class AppError extends Error {
     this.cause = cause;
     this.retryable = retryable;
     this.details = details;
+    this.type = details?.type;
   }
 }
 const statusCodes = {
@@ -40,13 +41,29 @@ function normalizeError(error) {
       : error.code === 'ECONNABORTED'
         ? 'TIMEOUT'
         : 'NETWORK');
+  const detail = error.response?.data?.detail;
+  const serviceMessage =
+    typeof detail?.msg === 'string'
+      ? detail.msg
+      : typeof detail === 'string'
+        ? detail
+        : typeof detail?.message === 'string'
+          ? detail.message
+          : Array.isArray(detail)
+            ? detail
+                .map(item => item.msg)
+                .filter(Boolean)
+                .join('\n')
+            : null;
   return new AppError(
     code,
-    status ? `Request failed (${status})` : 'Unable to reach the service',
+    serviceMessage?.slice(0, 2000) ||
+      (status ? `Request failed (${status})` : 'Unable to reach the service'),
     {
       status,
       cause: error,
       retryable: !status || [408, 429, 500, 502, 503, 504].includes(status),
+      details: detail && typeof detail === 'object' ? detail : undefined,
     },
   );
 }

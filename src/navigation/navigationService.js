@@ -10,6 +10,17 @@ export function navigate(name, params) {
   validateAppRoute(name, params);
   if (navigationRef.isReady()) {
     const available = navigationRef.getRootState();
+    if (
+      screens.find(screen => screen.name === name)?.workspaceTab &&
+      available?.routeNames?.includes('Workspace')
+    ) {
+      navigationRef.navigate(
+        'Workspace',
+        { screen: name, params },
+        { pop: true },
+      );
+      return true;
+    }
     const hasRoute = state =>
       state?.routeNames?.includes(name) ||
       state?.routes?.some(r => hasRoute(r.state));
@@ -29,5 +40,12 @@ export function flushNavigation() {
 export function resetNavigation(name) {
   validateAppRoute(name);
   if (navigationRef.isReady())
-    navigationRef.resetRoot({ index: 0, routes: [{ name }] });
+    navigationRef.resetRoot({
+      index: 0,
+      routes: [
+        screens.find(screen => screen.name === name)?.workspaceTab
+          ? { name: 'Workspace', params: { screen: name } }
+          : { name },
+      ],
+    });
 }
