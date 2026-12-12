@@ -67,3 +67,6 @@ GoogleService-Info.plist
 .DS_Store
 Thumbs.db
 .metro-health-check*
+
+**/signing.properties
+**/keystore.properties
